@@ -1,0 +1,1935 @@
+% !Mode:: "TeX:UTF-8"
+%从2018.10.22开始书写
+%%%
+\documentclass[UTF8,A4paper,12pt]{article}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{appendix}
+\usepackage{bbm}
+\usepackage{color,xcolor,tcolorbox}
+\usepackage{ctex}
+%\usepackage{draftwatermark}
+\usepackage{extarrows}
+\usepackage{fontspec}
+\usepackage[perpage]{footmisc}
+\usepackage{geometry}
+\usepackage{marginnote}
+\usepackage{imakeidx}
+\usepackage{mathrsfs}
+%\usepackage[numbers,sort&compress]{natbib}
+%\usepackage[thmmarks,amsmath,amsthm]{ntheorem}
+\usepackage{pgfplots}
+\usepackage{pst-solides3d}   % The package is designed to draw solids in 3D perspective.
+%\usepackage{svg}
+\usepackage{tikz}
+\usepackage{tikz-3dplot}
+\usepackage{zhlineskip}
+
+\geometry{top=2.5cm, bottom=2.5cm,left=2cm,right=2cm}
+
+\usepackage[colorlinks,bookmarks=true,bookmarksnumbered=true,pdfstartview=FitH,linkcolor=black]{hyperref}
+
+\newtheorem{myprop}{\heiti 命题}
+
+%%%%%
+\title{二维Ising模型Onsager解}
+\author{LIUCL78 AT qq.com}
+
+\date{}
+
+%\makeindex%[name=pn,title=人名索引,columns=2]
+%\makeindex[name=places,title=地名索引,columns=2]
+%\makeindex[name=phywords,title=名词索引,columns=2]
+
+\begin{document}
+\maketitle
+
+\abstract{给出二维四方晶格Ising模型的详细转移矩阵求解过程。}
+
+\tableofcontents
+
+\vspace{1cm}
+
+\SetMathEnvironmentSinglespace{1.1}
+
+\section{引言：问题的提出} \label{sec_intro}
+Lars Onsager\index{Onsager,Lars}
+     \cite{onsager44}于1944年用转移矩阵法求出二维Ising模型严格解，但文章晦涩难懂，
+直到1949年Kaufman\cite{kaufman49}女士简化了他的解才有更多的人了解到此文章。
+他们二人的解不包含非零磁场。1952年，杨振宁\cite{yang52}求出了弱磁场二维Ising问题严格解。
+在Onsager解出现前，物理学家们对统计物理方法能否用于{\heiti{连续相变领域}}深表怀疑。
+因为统计物理出发点的哈密顿函数是连续可微的，具有良好数学性质。
+但系统的热力学函数，比如比热或者磁化率，却是间断
+函数。如何从连续可微的哈密顿出发得到有间断性质的配分函数是一个谜；
+Onsager解给出了一个非常具体的例子。
+在这个解中出发的哈密顿\eqref{ising_hamilton}是连续可微的，但最后的热力学函数是间断的。
+再过几年，李政道、杨振宁证明了李杨定理彻底澄清了上述那个谜。
+Onsager解对{\heiti 连续相变领域是划时代的}。
+整个求解过程复杂而精美；当然也可以说冗长而乏味。
+这篇草稿主要参考了如下文献\cite{good1955,kaufman49,onsager44,pku87,yang52}。
+
+二维Ising模型{\index{Ising模型}}是二维平面上格子点阵，
+这里只考虑正方形点阵（见图\ref{ising_plane}）；它是由$n$行$m$列构成，共有$N=n\times m$个格点。
+每个格点上有一个自旋，它只能朝上或者朝下，即只能取$+1$或者$-1$。
+取周期性边界条件，即令$m+1$列与第一列相同,令第$n+1$行与第一行相同。
+在此边界条件下格子构成一个二维环面（见图\ref{ising_2d}）。
+
+设用$\mu^{\tau}(\tau = 1,2,\cdots,n)$表示第$\tau$行上的自旋分布位形：
+\begin{equation} \label{spin_tau}
+  \mu^{\tau} \overset{def}{=} \{ s_{1}^{\tau},s_{2}^{\tau},\cdots, s_{m}^{\tau} \}, \quad \tau = 1,2,\cdots,n
+\end{equation}
+其中每个$ s_{\rho}^{\tau}(\rho = 1,2,\cdots,m)$都可以取$+1$或者$-1$中的一个值。
+这里的{\heiti{位形}}是指：自旋的一种分布。每个格点有两种取法，一共有$2^{nm}$种取法。
+周期性边界条件意味着
+\begin{subequations} \label{spin_tau_rho_boundary_condition}
+\begin{align}
+  s_{m+1}^{\tau} & \overset{def}{=}   s_{1}^{\tau}, \quad  \tau = 1,2,\cdots,n   \\
+  s_{\rho}^{n+1}  & \overset{def}{=}   s_{\rho}^{1}, \quad  \rho = 1,2,\cdots,m 
+\end{align}
+\end{subequations}
+
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+  \draw (0,0) grid (5,6);
+  \draw (6,1) grid (6,6);
+  \foreach \j in {1,...,6}{
+    \draw[-] (5,\j) -- (6,\j);
+  }
+  \foreach \i in {0,...,5}{
+  \foreach \j in {0,...,6}{
+    \fill (\i,\j) {circle[radius=1.8 pt]};
+  }}
+  \foreach \j in {1,...,6}{
+    \fill (6,\j) {circle[radius=1.8 pt]};
+  }
+  
+  \node at(1.5,7) {列};
+  \node at(-1,4.5) {行};
+  \draw [-latex,very thick] (2,7) -- (4,7);
+  \draw [-latex,very thick] (-1,4) -- (-1,2);  
+  \node at (0,6.3) {1};
+  \node at (1,6.3) {2};
+  \node at (2,6.3) {3};
+  \node at (3,6.3) {$\cdots$};
+  \node at (3.5,6.3) {$\rho$};
+  \node at (4,6.3) {$\cdots$};
+  \node at (5,6.3) {$m$};
+  \node at (6.3,6.4) {$m+1\overset{def}{=}1$};
+  \node at (-0.2,6) {1};
+  \node at (-0.2,5) {2};
+  \node at (-0.2,4) {3};
+  \node at (-0.2,3.1) {$\vdots$};
+  \node at (-0.2,2.6) {$\tau$};
+  \node at (-0.2,2.1) {$\vdots$};
+  \node at (-0.2,1) {$n$};
+  \node at (-1,0) {$n+1\overset{def}{=}1$};
+\end{tikzpicture}
+\caption{二维Ising格子} \label{ising_plane}
+\end{figure}
+
+我们采用近邻相互作用，即只认为紧挨着的格点间才存在相互作用，忽略远邻相互作用。
+
+\noindent 外磁场作用到第$\tau$行上的哈密顿为
+\begin{equation} \label{ising_Hb}
+  \hat{H}_{B}^{\tau} = - \mu_{0}B \sum ^{m}_{\rho=1}s_{\rho}^{\tau}
+\end{equation}
+第$\tau$行内部相互作用的哈密顿为
+\begin{equation} \label{ising_Hinner}
+  \hat{H}_{inner}^{\tau} =  - J \sum ^{m}_{\rho=1} s_{\rho}^{\tau}s_{\rho+1}^{\tau}
+\end{equation}
+第$\tau$行与第$\tau+1$行间的相互作用的哈密顿为
+\begin{equation} \label{ising_Houter}
+  \hat{H}_{outer}^{\tau,\tau+1} =  -J' \sum ^{m}_{\rho=1} s_{\rho}^{\tau}s_{\rho}^{\tau+1} 
+\end{equation}
+总哈密顿是
+\begin{equation} \label{ising_hamilton}
+  \hat{H}_{total} = \sum ^{n}_{\tau=1} \left( \hat{H}_{B}^{\tau} +  \hat{H}_{inner}^{\tau}  + \hat{H}_{outer}^{\tau,\tau+1}  \right) 
+\end{equation}
+其中$J,J'$是近邻相互作用强度，$B$磁感应强度，$ \mu_{0}$是自旋磁矩。
+注意周期性边界条件式\eqref{spin_tau_rho_boundary_condition}。
+相应的配分函数是
+\begin{equation} \label{ising_partition}
+  \hat{Q}(T,B) = \sum ^{}_{\mu ^1} \cdots \sum ^{}_{\mu ^n} \exp   ( -\beta \hat{H}_{total} )
+\end{equation}
+其中$\beta=(k_B T)^{-1}$，$k_B$是玻尔兹曼常数，$T$是绝对温度。
+
+\begin{figure}[!htb]
+\centering
+\begin{pspicture}(-2,-2)(2,2.35)
+  \psset{lightsrc=42 24 13,viewpoint=50 30 15 rtp2xyz}
+  \psset{Decran=30,unit=1.5 cm}
+  \psSolid[r1=2.5,r0=1.5,object=tore,ngrid=18 36,fillcolor=gray!30,action=draw**]%
+\end{pspicture}
+\caption{二维Ising格子的拓扑图} \label{ising_2d}
+\end{figure}
+
+\section{数学准备} \label{sec_math}
+这一节主要介绍转移矩阵法中所用到的一些矩阵知识。
+\subsection{矩阵直积}
+矩阵$A$、$B$的维数分别是$l\times l$和$l^\prime \times l^\prime$，
+它们的矩阵元可以表示成$\langle {a} |A| {a^\prime} \rangle$和$\langle {b} |B| {b^\prime} \rangle$，
+其中$a,a^\prime$可以取$1,2,\cdots,l$中的数值，$b,b^\prime$可以取$1,2,\cdots,l^\prime$中的数值。
+矩阵$A$、$B$直积$A \otimes B${\heiti{定义}}为一个$(ll^\prime)\times (ll^\prime)$维的矩阵，它的矩阵元是
+\begin{equation} \label{matrix_directproduct2}
+  \langle {ab} |A \otimes B| {a^\prime b^\prime} \rangle
+    \overset{def}{=} \langle {a} |A| {a^\prime} \rangle \langle {b} |B| {b^\prime} \rangle
+\end{equation}
+例如当$l=l'=2$时，矩阵$A$、$B$是
+\begin{equation*}
+A = \left( {\begin{array}{*{20}{c}}
+{{a_{11}}}&{{a_{12}}}\\
+{{a_{21}}}&{{a_{22}}}
+\end{array}} \right),\quad 
+B = \left( {\begin{array}{*{20}{c}}
+{{b_{11}}}&{{b_{12}}}\\
+{{b_{21}}}&{{b_{22}}}
+\end{array}} \right)
+\end{equation*}
+则直积是
+\begin{equation} \label {AtB2}
+\begin{array} {{l}{l}{l}}%{l}
+A \otimes B & =& \left( {\begin{array}{*{20}{c}}
+{{a_{11}}B}&{{a_{12}}B}\\
+{{a_{21}}B}&{{a_{22}}B}
+\end{array}} \right)\\
+ &=& \left( {\begin{array}{*{20}{c}}
+{{a_{11}}{b_{11}}}&{{a_{11}}{b_{12}}}&{{a_{12}}{b_{11}}}&{{a_{12}}{b_{12}}}\\
+{{a_{11}}{b_{21}}}&{{a_{11}}{b_{22}}}&{{a_{12}}{b_{21}}}&{{a_{12}}{b_{22}}}\\
+{{a_{21}}{b_{11}}}&{{a_{21}}{b_{12}}}&{{a_{22}}{b_{11}}}&{{a_{22}}{b_{12}}}\\
+{{a_{21}}{b_{21}}}&{{a_{21}}{b_{22}}}&{{a_{22}}{b_{21}}}&{{a_{22}}{b_{22}}}
+\end{array}} \right)
+\end{array}
+\end{equation}
+上述定义\eqref{matrix_directproduct2}可以推广到任意有限数目矩阵$A,B,\cdots,C$直积
+\begin{equation} \label{matrix_directproductn}
+  \langle {ab\cdots c} |A \otimes B \otimes \cdots \otimes C| {a^\prime b^\prime \cdots c^\prime} \rangle
+    \overset{def}{=} \langle {a} |A| {a^\prime} \rangle \langle {b} |B| {b^\prime} \rangle
+    \cdots  \langle {c} |C| {c^\prime} \rangle
+\end{equation}
+
+\begin{myprop} \label{otimes_trace}
+   直积方阵的迹是方阵迹的普通乘积。即，
+   \[  tr(A \otimes B \otimes \cdots \otimes C) = tr(A) \times  tr(B) \times \cdots \times tr(C) \]
+\end{myprop}
+\begin{proof}
+直接计算即可。
+\begin{align*}
+   tr(A \otimes B & \otimes \cdots \otimes C) = 
+      {\sum_{i}  \sum_{j} \cdots \sum_{k} a_{ii}b_{jj}} \cdots c_{kk} \\
+       & = \left(\sum_{i}a_{ii}\right)\times \left (\sum_{j} b_{jj}\right) 
+       \times \cdots \times \left (\sum_{k} c_{kk}\right)  \\
+       & = tr(A) \times  tr(B) \times \cdots \times tr(C)   \qedhere
+\end{align*}
+\end{proof}
+
+对于维数相同的三个有限维方阵$A,B,C$，它们的迹有如下关系
+\begin{equation}\label{chde:eqn_trace_abc}
+tr(ABC) = tr(BCA)
+\end{equation}
+这个性质可以推广到有限个方阵相乘。后面我们会多次利用此关系。
+
+\begin{myprop} \label{otimes2times4}
+   设有四个方阵$A_1,A_2,B_1,B_2$，其中$A_1,A_2$是$l$维，$B_1,B_2$是$l^\prime$维。
+   则有（圆点代表普通矩阵乘积，以后省略。）
+   \begin{equation}  \label{otimes2times4_eqn}
+      (A_1 \otimes B_1) \cdot (A_2 \otimes B_2)=       (A_1  \cdot A_2)  \otimes (B_1 \cdot B_2)
+   \end{equation}
+\end{myprop}
+\begin{proof}
+直接计算即可。
+\begin{align*}
+  \langle {ab} | &  (A_1 \otimes B_1) (A_2 \otimes B_2) |{a^\prime b^\prime} \rangle  \\
+    &=   \sum_{a{''} b{''}}  \langle {ab} |   (A_1 \otimes B_1) |{a{''} b{''}} \rangle
+             \langle {a{''} b{''}} | (A_2 \otimes B_2) |{a' b'} \rangle \\
+    &=   \sum_{a{''} b{''}}   \langle {a} |A_1| {a''} \rangle \langle {b} |B_1| {b''} \rangle 
+             \langle {a''} |A_2| {a'} \rangle \langle {b''} |B_2| {b'} \rangle \\
+    &=   \sum_{a{''}}  \langle {a} |A_1| {a''} \rangle \langle {a''} |A_2| {a'} \rangle \cdot
+            \sum_{b{''}}  \langle {b} |B_1| {b''} \rangle \langle {b''} |B_2| {b'} \rangle \\
+    &=    \langle {a} |A_1 A_2| {a'} \rangle \cdot  \langle {b} |B_1 B_2| {b'} \rangle \\
+    &=    \langle {ab} |(A_1 A_2) \otimes (B_1 B_2)| {a'b'} \rangle   \qedhere
+\end{align*}
+\end{proof}
+在式\eqref{otimes2times4_eqn}及证明过程的基础上，
+可将命题\ref{otimes2times4}推广到任意有限个矩阵直积
+%\setlength{\mathindent}{-5pt}
+\begin{align} \label{otimes2times2n_eqn}
+     (A_1 &{}\otimes B_1\otimes \cdots \otimes C_1) (A_2 \otimes B_2 \otimes \cdots \otimes C_2)  \notag \\
+         & =    (A_1  A_2)  \otimes (B_1  B_2) \otimes  \cdots \otimes  (C_1  C_2)
+\end{align}
+其中矩阵$A_i$是$l$阶，矩阵$B_i$是$l'$阶，矩阵$C_i$是$l''$阶……
+
+%\section{推广的狄拉克$\gamma$矩阵基本定理} \label{chde:sec_diracmatrices}
+
+
+\subsection{扩展的$\Gamma$矩阵}
+这一节主要介绍推广的狄拉克$\gamma$矩阵基本定理，这个定理说明
+不同表象的$\gamma$矩阵是等价的。
+我们将按照逻辑顺序来书写证明。
+
+我们先假设存在$2m$个$2^m\times2^m$维$\Gamma$矩阵，
+这些矩阵满足反对易关系
+\begin{equation} \label{gamma_anticomrule}
+\Gamma _{\mu}  \Gamma _{\nu} +    \Gamma _{\nu} \Gamma _{\mu}  
+= 2 \delta _{ \mu \nu}, \quad \mu,\nu =1,2,\cdots,2m
+\end{equation}
+上式意味着$\Gamma^2_{\mu} =1$。我们再要求所有$\Gamma$矩阵都是厄米的
+\begin{equation} \label{gamma_hermitian}
+\Gamma _{\mu} ^{\dag} =   \Gamma _{\mu}, \quad \mu =1,2,\cdots,{2m}
+\end{equation}
+我们继续定义$\Gamma$矩阵，直至下标排到$2^{2m}$。下面的矩阵定义很简单，
+就是数个{\heiti{不同}}的{\heiti{前}}$2m$个$\Gamma$矩阵的乘积，
+称之为标准扩充方法
+
+\noindent  \fbox{0} 定义$\Gamma _0 \equiv \Gamma _{2^{2m}}$是$2^m \times 2^m$维单位矩阵，共$\binom{2m}{0}$个。
+
+\noindent  \fbox{1} 由{\heiti{前}}$2m$个$\Gamma$矩阵自身构成。占用了前$2m$个指标，共$\binom{2m}{1}$个。
+
+\noindent  \fbox{2}  两个{\heiti{不同}}$\Gamma _\alpha ( \alpha  =1,\cdots,2m)$矩阵乘积：
+$ \Gamma _1 \Gamma _2,  \Gamma _1 \Gamma _3 ,\cdots$，共$\binom{2m}{2}$个。
+
+\noindent  \fbox{3}  三个{\heiti{不同}}$\Gamma _\alpha  (\alpha =1,\cdots,2m)$矩阵乘积：
+$ \Gamma _1 \Gamma _2  \Gamma _3,  \Gamma _1 \Gamma _2  \Gamma _4 ,\cdots$，共$\binom{2m}{3}$个。
+
+\noindent ……
+
+
+\noindent \fbox{2m-1}  $2m-1$个{\heiti{不同}}$\Gamma _\alpha  (\alpha=1,2,\cdots,2m)$矩阵乘积：
+${ \Gamma _1 \Gamma _2  \cdots  \Gamma _{2m-1}},  \cdots $， 有$\binom{2m}{2m-1}$个。
+
+\noindent  \fbox{2m}  $2m$个{\heiti{不同}}$\Gamma _\alpha  (\alpha=1,2,\cdots,2m)$矩阵乘积，
+共$\binom{2m}{2m}$个。
+
+这样，包括$\Gamma _0 \equiv \Gamma _{2^{2m}}$在内的所有扩展的$\Gamma$矩阵共有
+$\binom{2m}{0}+\binom{2m}{1}+\binom{2m}{2}+\cdots+\binom{2m}{2m}=2^{2m}$个。
+由于$\Gamma _\alpha ( \alpha  =1,\cdots,2m)$矩阵都是反对易的，如果上述矩阵乘积
+中通过交换矩阵位置得到相同排序，则认为是相同的（可能差一个负号）；比如我们
+认为$\Gamma _1 \Gamma _3 $和$\Gamma _3 \Gamma _1 $是同一个矩阵积。
+
+
+
+
+\noindent {\heiti{符号约定：}}$ \Gamma _{A}(A =2m+1,\cdots, 2^{2m}-1)$
+是由前$2m$个$\Gamma$矩阵乘积来定义的；而这$2m$个矩阵是厄米的，
+且满足反对易关系\eqref{gamma_anticomrule}，
+所以$ \Gamma _{A}(A =2m+1,\cdots, 2^{2m}-1)$要么是厄米的要么是反厄米的。
+当它是反厄米矩阵时，我们补乘一个虚数因子$\mathbbm{i}$使其成为厄米矩阵。
+即便如此，还可能差个$\pm$号，我们将忽略此差别。这样所有的$\Gamma$矩阵
+就都成为厄米矩阵。还需补充一点，在相对论领域中，
+为了和洛伦兹度规相匹配将部分狄拉克$\gamma$矩阵选成反厄米的，这并不影响问题实质。
+还有一点，$\Gamma$矩阵的下标，从小到大排列，如果反了就交换过来；
+比如$\Gamma_2 \Gamma_1$，我们用反对易关系交换成$-\Gamma_1 \Gamma_2$。
+
+我们将 \fbox{2m}  中的矩阵标号记为$2m+1$，
+先叙述几条关于它的性质。
+\begin{equation} \label{chde:eqn_gamma2mp1}
+\Gamma_{2m+1} \overset{def}{=} \epsilon \times 
+\Gamma _1 \Gamma _2  \cdots  \Gamma _{2m-1} \Gamma _{2m}
+\end{equation}
+其中$\epsilon$是系数，下面我们来确定它。作如下计算
+\begin{align*}
+\Gamma_{2m+1}^{\dagger} & = (\epsilon \Gamma _1 \Gamma _2  \cdots  \Gamma _{2m})^{\dagger}
+= \epsilon^{*} \Gamma _{2m} \Gamma _{2m-1} \cdots \Gamma _2  \Gamma _1 \\
+& = \epsilon^{*}(-)^{2m-1} \Gamma _1 \Gamma _{2m} \Gamma _{2m-1} \cdots \Gamma _3 \Gamma _2  \\
+& = \epsilon^{*}(-)^{2m-1} (-)^{2m-2} \Gamma _1 \Gamma _2  \Gamma _{2m} \Gamma _{2m-1} \cdots \Gamma _3 \\
+& = \epsilon^{*}(-)^{\sum_{j=1}^{2m-1}j} \Gamma _1 \Gamma _2  \cdots  \Gamma _{2m-1}\Gamma _{2m} \\
+& = \epsilon^{*}(-)^{m(2m-1)} \Gamma _1 \Gamma _2  \cdots  \Gamma _{2m-1}\Gamma _{2m}
+\end{align*}
+这说明当$m$是偶数时，令$\epsilon=1$，上面的$\Gamma_{2m+1}$就是厄米的；
+当$m$是奇数时，令$\epsilon=\mathbbm{i}$，即可保证它的厄米性。
+我们再作如下计算
+\begin{align}
+\Gamma_{2m+1}^{2} & = \Gamma_{2m+1}\Gamma_{2m+1}^{\dagger} 
+= \epsilon(\Gamma _1 \Gamma _2  \cdots  \Gamma _{2m}) \epsilon^{*}
+(\Gamma^{\dagger} _{2m} \cdots \Gamma^{\dagger} _2  \Gamma^{\dagger} _1   ) \notag\\
+& = \epsilon \epsilon^{*}(\Gamma _1 \Gamma _2  \cdots  \Gamma _{2m}) 
+(\Gamma_{2m} \cdots \Gamma_2  \Gamma_1   ) = 1 \label{chde:eqn_gamma_2mp1_square}
+\end{align}
+上式说明$\Gamma^2_{2m+1}$是$2^m\times2^m$的单位矩阵。
+
+在前$2m$个$\Gamma$矩阵中任选一个$\Gamma_{\mu}$，$\mu$是
+$1,2,\cdots,2m$中的一个确定数值；现在我们来看看
+$\Gamma_{\mu}$与$\Gamma_{2m+1}$的对易关系。计算如下
+\begin{align*}
+\Gamma_{\mu}\Gamma_{2m+1} & = \epsilon \times \Gamma_{\mu} \times 
+\Gamma _1  \cdots \Gamma_{\mu-1}\Gamma_{\mu}\Gamma_{\mu+1} \cdots\Gamma _{2m} \\
+& = \epsilon \times (-)^{\mu-1}\times 
+\Gamma _1  \cdots \Gamma_{\mu-1}\Gamma_{\mu} \Gamma_{\mu}\Gamma_{\mu+1} \cdots\Gamma _{2m} \\
+& = \epsilon \times (-)^{\mu-1}\times 
+\Gamma _1  \cdots \Gamma_{\mu-1}\Gamma_{\mu+1} \cdots\Gamma _{2m}. \\ 
+\Gamma_{2m+1}\Gamma_{\mu} & = \epsilon  \times \Gamma _1  \cdots \Gamma_{\mu-1}
+\Gamma_{\mu}\Gamma_{\mu+1} \cdots\Gamma _{2m}   \times \Gamma_{\mu}\\
+& = \epsilon \times (-)^{2m-\mu}\times 
+\Gamma _1  \cdots \Gamma_{\mu-1}\Gamma_{\mu} \Gamma_{\mu}\Gamma_{\mu+1} \cdots\Gamma _{2m} \\
+& = \epsilon \times (-)^{2m-\mu}\times 
+\Gamma _1  \cdots \Gamma_{\mu-1}\Gamma_{\mu+1} \cdots\Gamma _{2m} .
+\end{align*}
+因此，不论$\mu$是奇是偶，都有
+\begin{equation} \label{chde:eqn_gamma_and_2mp1}
+\Gamma_{\mu}\Gamma_{2m+1} + \Gamma_{2m+1}\Gamma_{\mu} = 0
+\end{equation}
+由上式可知$\Gamma_{2m+1}$与\fbox{0},\fbox{2},...,\fbox{2m}中
+的矩阵是对易的；与\fbox{1},\fbox{3},...,\fbox{2m-1}中的矩阵是反对易的。
+
+
+
+
+
+\begin{myprop} \label {chde:thm_gammatrace}
+    计算矩阵的迹
+    \begin{equation} \label{gamma_trace}
+    tr( \Gamma _{A}) =0    \qquad   A =1,2,\cdots,2^{2m-1}
+    \end{equation}
+\end{myprop}
+\begin{proof}
+    \noindent\fbox{甲} 先看前$2m$个矩阵。因为$\Gamma _{\mu}(\mu =1,\cdots,2m)$反对易，所以对于任意
+    $ \alpha,\beta =1,\cdots,2m $且$\alpha \neq \beta$，有
+    $\Gamma_{\alpha} \Gamma_{\beta} = -\Gamma_{\beta} \Gamma_{\alpha} \Rightarrow
+    \Gamma_{\alpha}= -\Gamma_{\beta} \Gamma_{\alpha} \Gamma_{\beta}$。
+    对此式等号两边取迹，有
+    $tr(\Gamma_{\alpha}) = -tr(\Gamma_{\beta} \Gamma_{\alpha} \Gamma_{\beta})
+    \xlongequal{\eqref{chde:eqn_trace_abc}}
+    -tr(\Gamma_{\alpha} \Gamma_{\beta}\Gamma_{\beta} )= -tr(\Gamma_{\alpha}) $；
+    这说明所有反对易的$\Gamma_{\mu}(\mu =1,\cdots,2m)$矩阵迹为零，
+    $tr(\Gamma_{\mu})=0$。
+    
+    \noindent\fbox{乙} 来计算第$2m+1$个标号的矩阵迹。
+    \[tr(\Gamma_{2m+1}) \xlongequal{\eqref{chde:eqn_gamma_and_2mp1}}
+    -tr (\Gamma_{\mu}\Gamma_{2m+1}\Gamma_{\mu}) 
+    \xlongequal{\eqref{chde:eqn_trace_abc}}
+    -tr (\Gamma_{2m+1}\Gamma^2_{\mu}) \]
+    因$\Gamma^2_{\mu}=1$，所以$tr(\Gamma_{2m+1})=0$。
+    
+    \noindent\fbox{丙} 所有偶数矩阵乘积之迹，即上面的
+    \fbox{2}，\fbox{4}，…，\fbox{2m}情形。先看\fbox{2}
+    \[ tr(\Gamma_{\mu} \Gamma_{\nu}) 
+    \xlongequal{\eqref{chde:eqn_trace_abc}}
+    tr(\Gamma_{\nu} \Gamma_{\mu})
+    \xlongequal{\eqref{gamma_anticomrule}}
+    -tr(\Gamma_{\mu} \Gamma_{\nu})  \]
+    所以上面\fbox{2}中所有的两个$\Gamma$矩阵积之迹都是零。
+    这个规律可以推广到上面所有偶数个$\Gamma$矩阵积之迹都是零，
+    比如\fbox{4}，\fbox{6}，…，\fbox{2m}。
+    
+    \noindent\fbox{丁} 所有奇数矩阵乘积之迹，即
+    \fbox{3}，\fbox{5}，…，\fbox{2m-1}情形。
+    设有$2n+1$个
+    \begin{align*}
+    tr(\Gamma_{\mu} \Gamma_{\nu}  \cdots \Gamma_{\rho}) 
+    & \xlongequal{\eqref{chde:eqn_gamma_2mp1_square}}
+    tr(\Gamma^2_{2m+1} \Gamma_{\mu} \Gamma_{\nu} \cdots\Gamma_{\rho})  \\
+    & \xlongequal{\eqref{chde:eqn_gamma_and_2mp1}}
+    (-)^{2n+1}tr(\Gamma_{2m+1} \Gamma_{\mu} \Gamma_{\nu} \cdots \Gamma_{\rho}\Gamma_{2m+1})  \\
+    & \xlongequal{\eqref{chde:eqn_trace_abc}}
+    (-)^{2n+1}tr(\Gamma_{\mu} \Gamma_{\nu} \cdots \Gamma_{\rho}\Gamma^2_{2m+1})  \\
+    & = - tr(\Gamma_{\mu} \Gamma_{\nu} \cdots \Gamma_{\rho})
+    \end{align*}
+    此种情形也是零迹。
+    
+    也就是说除了单位矩阵，上面$2^{2m}$个扩展$\Gamma$矩阵都是零迹。
+\end{proof}
+
+\begin{myprop} \label{gammaABeqC}
+    在这$2^{2m}$个$\Gamma$矩阵中任意取出两个$\Gamma _A$和$\Gamma _B$。则 
+    $\Gamma _A \cdot \Gamma _B = \epsilon _C  \Gamma _C$，
+    其中，$\epsilon _C = \pm \mathbbm{i},  \ \pm1$，
+    $\Gamma _C$是$2^{2m}$个$\Gamma$矩阵中的某一个。
+    也就是说任意两个$\Gamma$矩阵乘积在相差一个系数$\epsilon _C $的前提下，
+    会重现在$2^{2m}$个$\Gamma$矩阵中。
+\end{myprop}
+\begin{proof}
+    设
+    \begin{align*}
+    \Gamma _ A & = (\mathbbm{i})\Gamma _{\mu_1}  \Gamma _{\mu_2}   \cdots  \Gamma _{\mu_p} , 
+    \quad   \mu_1,\mu_2,\cdots,\mu_p =1,2,\cdots,2m \\
+    \Gamma _ B & = (\mathbbm{i})\Gamma _{\nu_1}  \Gamma _{\nu_2}   \cdots  \Gamma _{\nu_q} , 
+    \quad   \nu_1,\nu_2,\cdots,\nu_q =1,2,\cdots,2m
+    \end{align*}
+    其中前面的系数$\mathbbm{i}$是为保证矩阵厄米性而选择性添加，见前面{\heiti{符号约定}}。
+    
+    当$A=B$时
+    \begin{equation}\label{chde:eqn_gamma_square}
+    \Gamma_A^2 =   \Gamma_A  \Gamma_A^{\dagger} 
+    =  (\mathbbm{i})\Gamma _{\mu_1}  \Gamma _{\mu_2}   \cdots  \Gamma _{\mu_p} 
+    (\mathbbm{i})^{*}\Gamma^{\dagger}_{\mu_p} \cdots  
+    \Gamma^{\dagger}_{\mu_2} \Gamma^{\dagger}_{\mu_1} = 1    
+    \end{equation}
+    
+    当$A \neq B$时，如果$\Gamma _A$ 和$\Gamma _B$没有相同因子，使用反对易关系，经过矩阵置换，
+    那么$\Gamma _A \Gamma _B$就是上述$2^{2m}$个矩阵中的某个。有相同因子时，
+    \begin{align*}
+    \Gamma _A \Gamma _B & = \Gamma _{\mu_1} \cdots \Gamma _{s} 
+    \cdots  \Gamma _{\mu_p} \times \Gamma _{\nu_1} \cdots 
+    \Gamma _{s}   \cdots  \Gamma _{\nu_q} \\
+    & = \pm \Gamma _{\mu_1} \cdots \Gamma^2_{s} \cdots 
+    \Gamma _{\mu_p} \times \Gamma _{\nu_1} \cdots   \Gamma _{\nu_q} 
+    = \epsilon _C \Gamma _C 
+    \end{align*}
+    通过反对易关系交换矩阵位置，可以消掉（因$\Gamma^2_{s}=1$）。
+    剩下部分也是上述$2^{2m}$个矩阵中的某个。可能有$ \pm \mathbbm{i},\pm1$系数差别。
+    
+    我们继续上面的乘法看看能得到什么结果。将$\Gamma_B$中的每个因子都通过反对易交换到最前面；
+    如果遇到相同的，两者乘积是单位矩阵，这个单位阵放在那里不动。第三个等号：再继续将$\Gamma_B$剩下的因子
+    交换到前面。第四个等号：最后再将相乘为单位阵的两个因子分开。
+    \begin{align*}
+    \Gamma _A \Gamma _B & = \Gamma _{\mu_1} \cdots \Gamma_{s=\nu_1} 
+    \cdots  \Gamma _{\mu_p} \times \Gamma _{\nu_1}  \Gamma_{\nu_2}   \cdots  \Gamma _{\nu_q} \\
+    & = \pm \Gamma _{\mu_1} \cdots \underbrace{(\Gamma_{s=\nu_1}\Gamma _{\nu_1}) }_{=I}
+    \cdots  \Gamma _{\mu_p} \times \Gamma _{\nu_2} \cdots   \Gamma _{\nu_q} \\
+    & = \pm \Gamma _{\nu_2} \cdots   \Gamma _{\nu_q} \times \Gamma _{\mu_1} \cdots 
+    \underbrace{(\Gamma_{s=\nu_1}\Gamma _{\nu_1}) }_{=I}   \cdots  \Gamma _{\mu_p} \\
+    & = \pm \Gamma_{\nu_1}\Gamma _{\nu_2} \cdots   \Gamma _{\nu_q} \times \Gamma _{\mu_1}
+    \cdots  \Gamma _{s=\nu_1}  \cdots  \Gamma _{\mu_p} \\
+    & = \pm \Gamma_B \Gamma_A 
+    \end{align*} 
+    前面的符号可正可负，要看交换的次数而定。这说明了任意两个$\Gamma$矩阵，要么对易，要么反对易
+    \begin{equation}\label{chde:eqn_gammaab}
+    \Gamma _A \Gamma _B  \pm \Gamma_B \Gamma_A =0
+    \end{equation}
+    还要指出一点，固定下标$A$（单位矩阵除外），让$B$遍历取值域，则一定存在某个$B$使得上式中的“$-$”出现。
+\end{proof}
+
+
+\begin{myprop} \label {gamma_independence}
+    $2^{2m}$个$\Gamma$矩阵是线性独立的。
+\end{myprop}
+\begin{proof} 反证法。
+    假设存在一组不全为零的复数$c_{A}, A=1,2,\cdots,2^{2m}$，使得下式成立
+    \begin{equation*}
+    \sum ^{2^{2m}}_{A=1} c_{A} \Gamma _{A}= 0
+    \end{equation*}
+    取某个$\Gamma _B$，$B$是$1,2,\cdots,2^{2m}$中的某个数字。令$\Gamma _B$乘以上式，有
+    \begin{equation*}
+    c_B \Gamma^2_B+ \sum _{A \neq B} c_{A} \Gamma _{A} \Gamma _B= 0
+    \end{equation*}
+    由命题\ref{gammaABeqC}中计算可知$\Gamma^2_B=1$。
+    对上式取迹，由命题\ref{chde:thm_gammatrace}和\ref{gammaABeqC}得$2^{2m} c_B =0$，
+    也就是$c_B =0$。由于指标$B$可以遍历整个$ \Gamma $矩阵，所以 这$2^{2m}$个$\Gamma$矩阵是线性独立的。
+\end{proof}
+由于$2^{m} \times 2^{m} $维矩阵只有$2^{2m} $个矩阵元，所以任意一个$2^{m} \times 2^{m} $维矩阵都可以由
+$\Gamma _{A}(A =1,2,\cdots,2^{2m}) $线性组合来表示。
+
+
+再指出一个{\heiti{性质}}：由命题\ref{gammaABeqC}可知
+$\Gamma _A \cdot \Gamma _B = \epsilon _C  \Gamma _C$，
+当固定指标$A$，让指标$B$遍历$1,2,\cdots,2^{2m}$时会得到$4^m$个
+$\Gamma _C (= \epsilon ^{*}_C \Gamma _A \cdot \Gamma _B) $。
+这$4^m$个$\Gamma _C$矩阵不会有重复。反证法。因为如果有
+\begin{align*}
+\Gamma _A \Gamma _B &=\epsilon_C \Gamma _C,  \\
+\Gamma _A  \Gamma _D &=\delta _D \Gamma _C, 
+\quad (\Gamma _D \neq \Gamma _B) 
+\end{align*}  
+则，
+$  \Gamma _B =\epsilon_C  \Gamma _A \Gamma _C
+= \frac{\epsilon_C}{\delta_D}  \Gamma _A \Gamma _A \Gamma _D  
+= \frac{\epsilon_C}{\delta_D} \Gamma _D  $。这样
+$  \Gamma _B $ 和$  \Gamma _D $就线性相关了，
+两个矩阵就是同一矩阵。与假设相矛盾。
+所以当指标$B$遍历$1,2,\cdots,2^{2m}$时，
+$   \Gamma _C (= \epsilon ^{*}_C \Gamma _A \cdot \Gamma _B) $
+中的指标$C$也将遍历整个$1,2,\cdots,2^{2m}$，不会遗漏，也不会重复。
+
+
+\begin{myprop} \label {gamma_schur}
+    （Schur引理）与所有$2^{2m}$个$\Gamma$矩阵都对易的矩阵$S$
+    是数量矩阵。即$S= \kappa I$，其中$\kappa$是复数，可为零；$I$是$2^{m}\times2^{m}$单位矩阵。
+\end{myprop}
+\begin{proof}
+    由命题\ref{gamma_independence}可知任意$2^{m}\times2^{m}$维矩阵$F$都可以
+    由$2^{2m}$个$\Gamma$矩阵的线性组合给出。我们取矩阵元$F_{ij}=1$，
+    $F$的其它矩阵元都为零。${i,j}$可遍历$1,2,\cdots,2^{m}$，这样的$F$矩阵
+    也共有$2^{2m}$个，且显然线性独立。$S$与所有$\Gamma$对易等价于
+    $S$与所有$F$对易。
+    \begin{equation} \label{schur_unit_F}
+    S F = F S  \Leftrightarrow  \sum^{}_{\nu}S_{\alpha \nu} F_{\nu \beta} 
+    = \sum^{}_{\sigma}F_{\alpha \sigma}  S_{\sigma \beta}
+    \end{equation}
+    则由上式得到
+    \begin{align*}
+    S_{ii} & =S_{jj} \\
+    S_{\eta i} & =0, \quad \eta=1,2,\cdots,i-1,i+1,\cdots, 2^{m} \\ 
+    S_{j \eta} & =0, \quad \eta=1,2,\cdots,j-1,j+1,\cdots, 2^{m}
+    \end{align*}
+    这说明$S$的对角元素都相等，非对角元素都是零；$S$是个数量矩阵。
+\end{proof}
+
+
+\subsection{$\Gamma$矩阵显示解}
+引入泡利矩阵
+\begin{equation}\label{chde:eqn_pauli_matrices}
+  X = \begin{pmatrix} 0 &1 \\ 1 &0 \end{pmatrix} \quad
+  Y = \begin{pmatrix} 0 &-\mathbbm{i} \\ \mathbbm{i} &0 \end{pmatrix} \quad
+  Z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}   
+\end{equation}
+它们满足如下反对易关系
+\begin{equation} \label{chde:eqn_pauli_anti}
+\begin{array}{*{20}{l}}
+{{X^2=1}}&{{Y^2=1}}&{{Z^2=1}}\\
+{{XY+YX=0}}&{{YZ+ZY=0}}&{{ZX+XZ=0}}\\
+{{XY=\mathbbm{i}Z}}&{{YZ=\mathbbm{i}X}}&{{ZX=\mathbbm{i}Y}}
+\end{array}
+\end{equation}
+再定义三组$2^m \times 2^m$维矩阵$X_{\alpha},Y_{\alpha},Z_{\alpha} ({\alpha}=1,2,\cdots,m)$如下：
+\begin{align} 
+& X_{\alpha} \overset{def}{=} 1 \otimes 1 \otimes \cdots  \otimes X \otimes  \cdots  \otimes 1  \label{x_dirprod} \\
+& Y_{\alpha} \overset{def}{=} 1 \otimes 1 \otimes \cdots  \otimes Y \otimes  \cdots  \otimes 1  \label{y_dirprod} \\
+& Z_{\alpha} \overset{def}{=} 1 \otimes 1 \otimes \cdots  \otimes Z \otimes  \cdots  \otimes 1  \label{z_dirprod} 
+\end{align}
+其中$1$是二维单位矩阵，$X,Y,Z$位于第$\alpha$个因子位置，指标$\alpha=1,2,\cdots,m$；
+$X_\alpha$共包括$m$个因子，$Y_\alpha,Z_\alpha$同样是$m$个因子的直积。
+
+很容易验证如下对易关系，其中$\alpha, \beta =1,2,\cdots,m$且$ \alpha \neq \beta$
+\begin{equation}  \label{pauli_matrices_dirprod_property}
+\begin{array}{*{20}{l}}
+{{[X_{\alpha},X_{\beta}]=0}}&{{[Y_{\alpha},Y_{\beta}]=0}}&{{[Z_{\alpha},Z_{\beta}]=0}} \\
+{{[X_{\alpha},Y_{\beta}]=0}}&{{[Y_{\alpha},Z_{\beta}]=0}}&{{[Z_{\alpha},X_{\beta}]=0}} \\
+{{X_{\alpha}Y_{\alpha}=\mathbbm{i}Z_{\alpha}}}&{{Y_{\alpha}Z_{\alpha}=\mathbbm{i}X_{\alpha}}}
+&{{Z_{\alpha}X_{\alpha}=\mathbbm{i}Y_{\alpha}}} \\
+{{X_{\alpha}X_{\alpha}=1}}&{{Y_{\alpha}Y_{\alpha}=1}} &{{Z_{\alpha}Z_{\alpha}=1}}
+\end{array}
+\end{equation}
+
+如果矩阵有性质$A^2=1$，那么就存在如下关系
+\begin{align}
+\exp {(\theta A)} &=  \sum^{\infty }_{n=0} \frac{\theta ^n}{n!} A^n 
+= \sum^{ }_{n \in even} \frac{\theta ^n}{n!} I  
++ \sum^{ }_{n \in odd} \frac{\theta ^n}{n!} A  \notag \\
+& = \cosh (\theta) + A \sinh(\theta) \label{A2identity1}
+\end{align}
+其中用到了：如果$n$是偶数$A^n=1$，如果$n$是奇数$A^n=A$。
+其中宗量$\theta$可以是复数；当它是纯虚数时，有
+\begin{equation}  \label{A2identity2}
+\exp {(\mathbbm{i}\theta A)} = \cos (\theta) +\mathbbm{i} A \sin(\theta)
+\end{equation}
+
+泡利矩阵以及式(\ref{x_dirprod}-\ref{z_dirprod})都有自身平方是单位矩阵的性质，
+所以式(\ref{A2identity1},\ref{A2identity2})对它们适用。
+
+现在我们给出满足反对易关系\eqref{gamma_anticomrule}一组显示解。
+由三个泡利矩阵$X,Y,Z$可定义如下扩展的$2^m \times 2^m$维$\Gamma$矩阵，
+其中1是二维单位矩阵。
+\begin{equation}  \label{gamma_1-2m}
+\begin{array}{{l}|{l}}
+{{\Gamma _1} = Z \otimes 1 \otimes  \cdots  \otimes 1}&{ = {Z_1}}\\
+{{\Gamma _2} = Y \otimes 1 \otimes  \cdots  \otimes 1}&{ = {Y_1}}\\
+{{\Gamma _3} = X \otimes Z \otimes 1 \otimes  \cdots  \otimes 1}&{ = {X_1}{Z_2}}\\
+{{\Gamma _4} = X \otimes Y \otimes 1 \otimes  \cdots  \otimes 1}&{ = {X_1}{Y_2}}\\
+{ \cdots  \cdots  \cdots  \cdots  \cdots  \cdots  \cdots  \cdots  \cdots  \cdots  \cdots   }&{  \cdots  \cdots  \cdots }\\
+{{\Gamma _{2\alpha  - 1}} = \underbrace {X \otimes  \cdots  \otimes X}_{\alpha  - 1}
+    \otimes Z \otimes 1 \otimes  \cdots  \otimes 1}&{ = {X_1}{X_2} \cdots {X_{\alpha  - 1}}{Z_\alpha }}\\
+{{\Gamma _{2\alpha }} = \underbrace {X \otimes  \cdots  \otimes X}_{\alpha  - 1}
+    \otimes Y \otimes 1 \otimes  \cdots  \otimes 1}&{ = {X_1}{X_2} \cdots {X_{\alpha  - 1}}{Y_\alpha }}\\
+{ \cdots  \cdots  \cdots  \cdots  \cdots  \cdots  \cdots  \cdots  \cdots  \cdots  \cdots }&{   \cdots  \cdots  \cdots }\\
+{{\Gamma _{2m - 1}} = \underbrace {X \otimes  \cdots  \otimes X}_{m - 1} \otimes Z}&{ = {X_1}{X_2} \cdots {X_{m - 1}}{Z_m}}\\
+{{\Gamma _{2m}} = \underbrace {X \otimes  \cdots  \otimes X}_{m - 1} \otimes Y}&{ = {X_1}{X_2} \cdots {X_{m - 1}}{Y_m}}
+\end{array}
+\end{equation}
+
+\noindent 式\eqref{gamma_1-2m}的厄米属性是显然的。
+利用式\eqref{otimes2times2n_eqn}很容易计算下列矩阵乘积
+\begin{equation}  \label {gamma_2mp1}
+\Gamma _{2m+1} =  (\mathbbm{i})^m \Gamma _1 \Gamma _2 \cdots \Gamma _{2m} 
+=  \underbrace {X \otimes  \cdots  \otimes X}_{m}
+\end{equation}
+利用式\eqref{otimes2times2n_eqn}，容易证明式\eqref{gamma_1-2m}的反对易关系，
+即，对于不同的下标$\alpha \neq \beta; \alpha,\beta =1,2,\cdots,2m$，有
+\begin{align*}  %\label{gamma_anticomrule1}
+{}&  \Gamma _{2\alpha -1}  \Gamma _{2\alpha -1} =1, \quad  \Gamma _{2\alpha }  \Gamma _{2\alpha}=1 \\
+{}&  \Gamma _{2\alpha}  \Gamma _{2\beta -1} +   \Gamma _{2\beta -1} \Gamma _{2\alpha}  = 0 \\
+{}&  \Gamma _{2\alpha}  \Gamma _{2\beta} +   \Gamma _{2\beta} \Gamma _{2\alpha}  = 0 \\
+{}&  \Gamma _{2\alpha-1}  \Gamma _{2\beta -1} +   \Gamma _{2\beta -1} \Gamma _{2\alpha-1}  = 0 
+\end{align*}
+
+用前面所述的标准方法\fbox{0},\fbox{1},...,\fbox{2m}将
+式\eqref{gamma_1-2m}扩充成$2^{2m}$个。
+由于每个$\Gamma$矩阵都是由$m$个2维矩阵直乘构成，而独立的二维矩阵一共只有
+4个，可取为$I,X,Y,Z$。$\Gamma$矩阵中每个因子位置可以有4种选择，共有$4^m$
+种排列方式。也就是说所有可能的二维矩阵直积已被上面的$2^{2m}=4^m$个$\Gamma$矩阵穷尽了。
+
+
+
+
+当$m=1$时，上述$2^{2\times1}=4 $个矩阵是
+$ \Gamma _1 =Z, \Gamma _2 =Y,\Gamma _3 = \mathbbm{i} \Gamma _1\Gamma _2=X$，
+而$\Gamma _0 \equiv \Gamma _4 = I$是二维单位矩阵。这就是泡利矩阵。
+
+当$m=2$时，上述$2^{2\times2}=16 $个矩阵是狄拉克矩阵。
+其中$\Gamma _0 \equiv \Gamma _{16} = I$是四维单位矩阵。
+这里的 16 个$\Gamma$ 狄拉克矩阵与文献 \cite{good1955} 中的 16 个狄拉克
+矩阵会有 ±1,± i 差别，依照前面的符号约定，我们忽略这种差别。在文献
+\cite{good1955}  中，叙述了一个由 泡利 证明的狄拉克矩阵基本定理，那个定理将矩阵
+限定在四维，实际上可以取消这种限制。因为我们所列出的关于$\Gamma$  矩阵的
+各种属性与文献 \cite{good1955} 中所列的四维狄拉
+克矩阵属性完全相同，只是维数不同而已。所以关于这个定理的证明可以不
+受维数限制。现论述如下。
+
+\subsection{推广的狄拉克矩阵基本定理及证明}
+\begin{myprop}\label{chde:thm_diracmatrix}
+    （推广的狄拉克矩阵基本定理）满足反对易关系式\eqref{gamma_anticomrule}
+    的 $2m$ 个厄米矩阵$\Gamma_\mu$ 有很多，
+    式\eqref{gamma_1-2m}是一组。现设有另一组 $2m$ 个厄米矩阵 
+    $\Gamma'_\mu$ 也满足式\eqref{gamma_anticomrule}，则
+    存在 $2^m \times 2^m$ 可逆矩阵 $U$ 使下式成立
+    \begin{equation}
+    \Gamma'_\mu = U \Gamma_\mu U^{-1} , 
+    \qquad \mu = 1,2,\cdots,2m
+    \end{equation}
+    进而，有
+    \begin{equation}
+    \Gamma'_A = U \Gamma_A U^{-1} , 
+    \qquad A = 2m+1,2m+2,\cdots,2^{2m}
+    \end{equation}
+    如果给定$\Gamma$和$\Gamma'$的确切厄米属性，则可证明$U$是幺正的；
+    这就是说全部 $\Gamma'$ 和全部 $\Gamma$ 是幺正等价的。
+\end{myprop}
+
+\begin{proof}
+    主要是论证可逆矩阵 $U$ 的存在性，证明分为几个部分。
+    
+    \noindent \fbox{甲} 先说明多解的存在性。
+    
+    满足定理中条件的 $\Gamma_\mu$  矩阵显然存在且不只式
+    \eqref{gamma_1-2m}一组。例如我们将
+    式\eqref{gamma_1-2m}中的 $Z,Y$ 互换位置就得到另一组解。
+    可逆变换矩阵可取为
+    \begin{equation*}
+    Y = U Z U^{-1}, \quad U = \frac{1}{\sqrt{2}}
+    \begin{pmatrix}
+    1& \mathbbm{i}\\
+    \mathbbm{i}&1
+    \end{pmatrix}
+    \end{equation*}
+    
+    \noindent \fbox{乙} 证明式\eqref{eqn_sggs}（见下）成立。
+    
+    设两组不同的无迹厄米矩阵$\Gamma'_\mu ,  \Gamma_\mu,\mu = 1,2,\cdots,2m$
+    均满足反对易关系式\eqref{gamma_anticomrule}，
+    我们按照同样的方式（如前面所述方式的标准方法 \fbox{0} - \fbox{2m} ）将
+    它们乘积，并扩展到$ 2^{2m}$ 个。
+    因此命题\ref{gammaABeqC},\ref{gamma_independence},\ref{gamma_schur}
+    对这两组矩阵 $\Gamma'_A ,  \Gamma_A,A = 1,2,\cdots,2^{2m}$
+    都适用。令
+    \begin{equation} \label{eqn_seqgfg}
+    S= \sum_{B=1}^{2^{2m}} \Gamma'_B F \Gamma_B
+    \end{equation}
+    其中 $F$ 是任意的 $2^m \times 2^m$ 矩阵。则，对于任意的指标 $A$，有
+    \begin{equation}\label{eqn_sggs}
+    \Gamma'_A S = S \Gamma_A  \Leftrightarrow   S = \Gamma'_A S \Gamma_A 
+    ,\quad A = 1,2,\cdots,2^{2m}
+    \end{equation}
+    下面我们来证明上式。先固定指标 $A$，再由命题\ref{gamma_independence}
+    后面指出的{\kaishu{性质}}
+    \begin{equation*}
+    \Gamma'_A S \Gamma_A = \sum_{B=1}^{2^{2m}} \Gamma'_A\Gamma'_B F \Gamma_B\Gamma_A
+    = \sum_{C=1}^{2^{2m}} \epsilon'_C \Gamma'_C F \epsilon^{*}_C \Gamma_C = S
+    \end{equation*}
+    由于前面已经声明$\Gamma'_A$ 和$\Gamma_A$ 的乘积构成方式是相同的，
+    所以$\epsilon'_C =  \epsilon_C $，
+    进而上式最后一个等号成立。
+    
+    \noindent \fbox{丙}  继续指出存在适当的 $F$ 让式\eqref{eqn_seqgfg}中矩阵 $S\neq 0$。
+    
+    用反证法。假设对于任意矩阵 $F$，矩阵 $S \equiv 0$。
+    我们选取命题\ref{gamma_schur}证明过
+    程中所列出的 $4^m$ 个矩阵 $F$，取 $F_{\nu\sigma} = 1$
+    \begin{equation*}
+    0 \equiv S_{\mu\rho}= \sum_{B=1}^{2^{2m}} (\Gamma'_B F \Gamma_B)_{\mu\rho}
+    =\sum_{B=1}^{2^{2m}} (\Gamma'_B)_{\mu\nu} (\Gamma_B)_{\sigma\rho}
+    \end{equation*}
+    上述四个指标 $\mu,\nu,\sigma,\rho$ 均可遍历
+    $ 1,2,··· ,2^m $，上式可继续变为
+    \begin{equation*}
+    0 = \sum_{B=1}^{2^{2m}} (\Gamma'_B)_{\mu\nu} (\Gamma_B)_{\sigma\rho}
+    \Rightarrow \sum_{B=1}^{2^{2m}} [(\Gamma'_B)_{\mu\nu}] \Gamma_B = 0
+    \end{equation*}
+    且因为 $\Gamma_B^{\prime2}=1$,所以矩阵元 $(\Gamma'_B)_{\mu\nu}$
+    不可能同时为零。但这个式子表明 $2^{2m}$个$\Gamma_B$矩阵是线性相关的,
+    得到矛盾，所以假设不成立。
+    
+    \noindent \fbox{丁} 可选择适当的 $F$ 让矩阵 $S$ 是非奇异的。
+    
+    为了证明这个结论，我们仿照 \fbox{乙} 中的作法，取
+    \begin{equation}
+    T = \sum_{B=1}^{2^{2m}} \Gamma_B G \Gamma'_B
+    \end{equation}
+    其中 $G$ 是任意的 $2^m \times 2^m$ 矩阵。同理，有
+    \begin{equation}
+    \Gamma_A T = T \Gamma'_A
+    \end{equation}
+    将 $S$ 乘在上式右边，并利用式\eqref{eqn_sggs}有
+    \begin{equation}
+    \Gamma_A T S = T \Gamma'_A S = T S \Gamma_A 
+    \end{equation}
+    上式说明 $TS$ 与所有的 $\Gamma_A$ 对易。
+    根据命题\ref{gamma_schur}，$TS = \kappa I$；
+    下面只需论证$\kappa \neq 0$即可。
+    根据前面的讨论，选取适当的 $F,G$ 可以让 
+    $S\neq0, T\neq0$，同时$TS\neq0$。
+    证明过程与 \fbox{丙} 类似，不再重复。这样就有
+    \begin{align*}
+    &TS = \kappa I, \quad \kappa \neq 0 \\
+    \Rightarrow & \ \ det(T) \neq 0,\  det(S) \neq 0
+    \end{align*}
+    所以$S$ 的逆矩阵存在，式\eqref{eqn_sggs} 可以写成
+    \begin{equation}\label{chde:eqn_sggs2}
+    \Gamma'_A = S \Gamma_A S^{-1} ,\quad A = 1,2,\cdots,2^{2m}
+    \end{equation}
+    
+    \noindent \fbox{戊} 最后，我们将说明可以将矩阵 $S$ 选成幺正的。
+    
+    我们只需将式\eqref{chde:eqn_sggs2}中的 $S$ 改写一下即可，取
+    \begin{equation}
+    U = [det(S)]^{\frac{-1}{2^m}} S
+    \end{equation}
+    则$det(U)=1$。所以全部$\Gamma$都有
+    \begin{equation}\label{eqn_uggu}
+    \Gamma'_A = U \Gamma_A U^{-1} ,\quad A = 1,2,\cdots,2^{2m}
+    \end{equation}
+    这样的矩阵 $U$ 显然不唯一，比如 $−U$ 也满足要求。
+    如果有 $U_1, U_2$ 都使式\eqref{eqn_uggu}成立，则
+    \begin{align*}
+    \Gamma'_A & = U_1 \Gamma_A U_1^{-1} = U_2 \Gamma_A U_2^{-1} 
+    \quad \Rightarrow \quad U_2^{-1} U_1 \Gamma_A  =  \Gamma_A U_2^{-1} U_1
+    \end{align*}
+    由命题\ref{gamma_schur}可知，$U_2^{-1} U_1=\kappa I  \Leftrightarrow 
+    U_1=\kappa  U_2$，其中$\kappa = \exp(\mathbbm{i}\frac{2l\pi}{2^m}),\ 
+    l= 1,2,\cdots,2^m$。
+    
+    因为全部 $\Gamma$ 都是厄米的，这将决定 $U$ 的幺正性。
+    需要注意的是，如果不要求 $\Gamma$的确定厄米属性，那么无法确定$U$的幺正性。
+    将式\eqref{eqn_uggu}两边取厄米共轭
+    \begin{equation*}
+    \Gamma^{\prime \dagger}_A = (U^{-1})^{\dagger} \Gamma_A^{\dagger} U^{\dagger} 
+    \Rightarrow \Gamma^{\prime}_A = (U^{\dagger})^{-1} \Gamma_A U^{\dagger} 
+    \end{equation*}
+    此处的 $(U^{\dagger})^{-1}$ 相当于式\eqref{eqn_uggu}中的 $U$，所以
+    \[ (U^{\dagger})^{-1} =\kappa U  \Leftrightarrow 
+    U^{\dagger} = \kappa^{-1}  U^{-1}  \Leftrightarrow 
+    U^{\dagger} U = \kappa^{-1} \]
+    直接计算 $ U^{\dagger} U$的对角矩阵元
+    \[ (U^{\dagger} U)_{ii} = \sum_{j}  (U^{\dagger})_{ij} (U)_{ji}
+    = \sum_{j}  (U^{*})_{ji} (U)_{ji}  \]
+    显然这是一个大于零的实数，因此只能取$\kappa=1$，也就是 $ U^{\dagger} U=1$。
+    
+    至此，已证明了基本定理，即存在幺正矩阵 $U$ 使得不同表象的 
+    $\Gamma$ 矩阵是等价的；但需注意 $U$ 不唯一，可相差 
+    $\exp(\mathbbm{i}\frac{2l\pi}{2^m}),\ l= 1,2,\cdots,2^m$倍。
+\end{proof}
+
+
+
+
+\subsection{$\Gamma$矩阵群}
+这一小节，我们从群论角度来再次讨论$\Gamma$矩阵的一些属性。
+
+前$2m$个$\Gamma$矩阵算是这个群的生成元，群乘法就是矩阵乘法。
+第一，这个群乘法是可结合的。第二，因$\Gamma_\mu^2= \pm 1$，所以
+任一$\Gamma$矩阵都有逆元素。第三，存在单位元$\Gamma_0$。第四，
+群乘法是封闭的。关于封闭性还要多说几句。在这一小节，我们不再要求
+所有$\Gamma$都是厄米的，上节的{\heiti{符号约定}}不再有效，不再补乘
+虚数因子；但仍要保持下标从小到大排列。由于群乘法可能存在这样的乘积
+结果$\Gamma_2\Gamma_1$，此时交换过来成为$-\Gamma_1\Gamma_2$，这是一
+个不同于$+\Gamma_1\Gamma_2$的新群元，由反对易性可知标准扩充方法
+（\fbox{1}, \fbox{2}, $\cdots$, \fbox{2m}）给出的群元的负值也都包含
+在这个$\Gamma$矩阵群中，此群共有$2\times 2^{2m}$个元素；
+尤其是单位元$+\Gamma_0$也有负元素$-\Gamma_0$。
+
+
+群表示理论说有限群的不等价不可约表示个数与群中类的个数相等，我们来看看
+$\Gamma$矩阵群共有多少类。显然$\pm\Gamma_0$各自成一类。
+在全部群元中（正负单位元除外）任意给定$\Gamma_A$，
+我们来求$\Gamma_A$的类$\Gamma^{-1}_B \Gamma_A \Gamma_B$；
+固定指标$A$，让指标$B$遍历整个群，由式\eqref{chde:eqn_gammaab}
+可知
+$\Gamma^{-1}_B \Gamma_A \Gamma_B = \pm \Gamma^{-1}_B 
+\Gamma_B\Gamma_A = \pm \Gamma_A$，所以$\pm \Gamma_A$是
+一个类；这样的类有$2^{2m}-1$个，被减的$1$是单位元。
+加上正负单位元的两个，总共有$4^{m}+1$个类。
+
+群表示理论说所有不等价不可约表示矩阵的维数平方和等于群元个数
+\begin{equation}\label{chde:eqn_group_gamma}
+n^2_1 + n^2_2 + \cdots + n^2_{4^m}+ n^2_{4^m+1} = 2\times 4^{m}
+\end{equation}
+任何群都有不可约不等价的一维单位表示，所以至少有一个$n_i=1$。
+上面式子的一个明显解是$n_1=2^{m}$，其它$n_i=1$。一维表示显然不是我们需要的；
+这个$2^{m}\times2^{m}$矩阵表示正是我们需要的。
+式\eqref{chde:eqn_group_gamma}可能还存在
+其它解，目前我还不是很清楚如何排除这些解。
+
+当$m=1$时，不等价不可约表示矩阵维数是$2^{1}=2$，是泡利矩阵。
+
+当$m=2$时，不等价不可约表示矩阵维数是$2^{2}=4$，
+就是通常的狄拉克$\gamma$矩阵。
+
+{\fangsong{由于$\Gamma$矩阵群只有一个$2^{m}\times2^{m}$维不可约不等价幺正表示，
+        我们记为$G$。群表示理论说：$\Gamma$矩阵群所有的$2^{m}\times2^{m}$
+        维表示都与$G$等价，就是有式\eqref{chde:eqn_sggs2}成立。也就是说从群论角度证明了
+        命题\ref{chde:thm_diracmatrix}。只不过此时$U$未必是幺正的。}}
+
+
+
+
+\subsection{转动矩阵$\omega$的自旋表示及本征值}
+这是冗长“数学准备”的最后一节。将讨论转动矩阵$\omega$的自旋表示。
+
+在$2m$维线性空间$V$中，给出一组基矢量$\Gamma_\nu, \nu=1,2,\cdots,2m$。
+线性空间基矢量可以是各种各样的形式，只要是线性独立的就可以了。
+我们在这里就将其指定为满足反对以关系式\eqref{gamma_anticomrule}
+的$2m$个$\Gamma$矩阵，比如式\eqref{gamma_1-2m}。
+
+引入正交变换$\omega$，在它的变换下将会产生一组新的基矢量。
+\begin{align}
+  &\omega ^{T} \omega = I  \Leftrightarrow \sum _{\rho=1}^{2m} \omega _{\nu \rho}
+      \omega_{\lambda \rho}   = \delta _{\nu \lambda} \label{eqn_omega_orth} \\
+  &\Gamma' _{\mu} = \sum _{\rho=1}^{2m} \omega _{\mu \rho} \Gamma_{\rho} ,
+      \quad  \mu = 1,2,\cdots,2m \label {eqn_gamma_omega}
+\end{align}
+利用上两式与式\eqref{gamma_anticomrule}，很容易计算
+\begin{equation} \label{eqn_gamma_omega_anticomrule}
+\begin{aligned}
+  &\Gamma' _{\mu} \Gamma' _{\nu} + \Gamma' _{\nu} \Gamma' _{\mu}  \\
+  &= \left(\sum _{\rho=1}^{2m} \omega _{\mu \rho} \Gamma_{\rho} \right) 
+    \left(\sum _{\tau=1}^{2m} \omega _{\nu \tau} \Gamma_{\tau} \right) + 
+    \left(\sum _{\tau=1}^{2m} \omega _{\nu \tau} \Gamma_{\tau} \right) 
+    \left(\sum _{\rho=1}^{2m} \omega _{\mu \rho} \Gamma_{\rho} \right) \\
+  &= \sum _{\rho,\tau}^{2m} \omega _{\mu \rho} \omega _{\nu \tau} \Gamma_{\rho}  \Gamma_{\tau}
+    + \sum _{\rho,\tau}^{2m} \omega _{\mu \rho} \omega _{\nu \tau}  \Gamma_{\tau} \Gamma_{\rho} \\
+  &= \sum _{\rho,\tau}^{2m} \omega _{\mu \rho} \omega _{\nu \tau} 
+    \left ( \Gamma_{\rho}  \Gamma_{\tau} +  \Gamma_{\tau} \Gamma_{\rho} \right)  \\  
+  &= 2 \sum _{\rho,\tau}^{2m} \omega _{\mu \rho} \omega _{\nu \tau}  \delta_{\rho \tau}
+    = 2 \delta _{\mu \nu} 
+\end{aligned}
+\end{equation}
+这就是说新的基矢也满足反对易关系。同理，很容易就能得到
+\begin{align} \label{eqn_gamma2mp1_omega}
+   \Gamma' _{2m+1} & = (\mathbbm{i})^m \Gamma' _{1}\Gamma' _{2}\cdots\Gamma' _{2m} \\
+  & =  (\mathbbm{i})^m det(\omega)  \Gamma _{1}\Gamma _{2}\cdots\Gamma _{2m} 
+   = \pm \Gamma _{2m+1} \notag
+\end{align}
+
+由命题\ref{chde:thm_diracmatrix}可知，存在可逆变换矩阵$S(\omega)$使得
+\begin{equation} \label{eqn_gamma_omega_oldgamma}
+\Gamma' _{\mu} = S(\omega) \Gamma _{\mu} S^{-1}(\omega)
+\quad   \mu = 1,2,\cdots,2m 
+\end{equation}
+联合\eqref {eqn_gamma_omega}和式\eqref{eqn_gamma_omega_oldgamma}，有
+\begin{equation} \label{eqn_gamma_omega_oldgamma_orth}
+\Gamma' _{\mu} = S(\omega) \Gamma _{\mu} S^{-1}(\omega)
+=  \sum _{\rho=1}^{2m} \omega _{\mu \rho} \Gamma_{\rho}
+\end{equation}
+矩阵$S(\omega)$与$\omega$有对应关系是显然的。矩阵$S(\omega)$
+称为正交变换群$\omega$的自旋表示。
+既然是群表示，若$\omega _1$和$\omega _2$是两个正交变换，则
+$\omega _2 \omega _1$也是一个正交变换，同时有
+\begin{equation} \label{eqn_ss_oo}
+S(\omega _2)  S(\omega _1)  = S(\omega _2 \omega _1) 
+\end{equation}
+式\eqref{eqn_ss_oo}的证明就留给读者了。
+
+
+正交变换有很多种，本文中只需考虑一个简单的正交变换，
+即在$\mu-\nu$二维平面上旋转一个角度$\theta$，
+这种变换可以表示为
+\begin{equation} \label{eqn_omega_theta_component}
+\begin{aligned}
+  &\Gamma' _{\lambda} = \Gamma _{\lambda}, & \lambda \neq \mu,  \lambda \neq \nu \\
+  &\Gamma' _{\mu} = + \Gamma_{\mu} \cos \theta + \Gamma_{\nu} \sin \theta ,& \mu \neq \nu \\
+  &\Gamma' _{\nu} = - \Gamma_{\mu} \sin \theta + \Gamma_{\nu} \cos \theta ,& \nu \neq \mu 
+\end{aligned}
+\end{equation}
+其中$\theta$是宗量。式\eqref{eqn_omega_theta_component}中的
+正交变换$2m \times 2m$矩阵形式为
+\begin{equation} \label{eqn_omega_theta}
+\omega \left( {\mu \nu |\theta } \right) = 
+\left( {\begin{array}{*{20}{c}}
+  1&{}&{}&{\text{第}\mu\text{列}}&{}&{}&{}&{\text{第}\nu\text{列}}&{}&{}&{} \\ 
+  {}& \ddots &{}&{ \downarrow}&{}&{}&{}&{  \downarrow}&{}&{}&{} \\ 
+  {}&{}&1&{}&{}&{}&{}&{}&{}&{}&{} \\ 
+  {}&{}&{}&{\cos \theta }&{}&{}&{}&{\sin \theta }&{}&{ \leftarrow}&{\mu\text{行}} \\ 
+  {}&{}&{}&{}&1&{}&{}&{}&{}&{}&{} \\ 
+  {}&{}&{}&{}&{}& \ddots &{}&{}&{}&{}&{} \\ 
+  {}&{}&{}&{}&{}&{}&1&{}&{}&{}&{} \\ 
+  {}&{}&{}&{ - \sin \theta }&{}&{}&{}&{\cos \theta }&{}&{\leftarrow}&{\nu\text{行}} \\ 
+  {}&{}&{}&{}&{}&{}&{}&{}&1&{}&{} \\ 
+  {}&{}&{}&{}&{}&{}&{}&{}&{}& \ddots &{} \\ 
+  {}&{}&{}&{}&{}&{}&{}&{}&{}&{}&1 
+\end{array}} \right)
+\end{equation}
+
+ 
+上面矩阵中对角元素全部非零，标出为$sin$函数的两个非对角矩阵元非零，
+其它非对角矩阵元都是零。其它满足\eqref{eqn_omega_orth}的正交变换，
+都可以由式\eqref{eqn_omega_theta_component}作相似变换而得到。
+
+当宗量$\theta$为复数时，
+上式变换仍然正确，只不过没有平面转动的简单几何解释了。
+例如宗量$\theta = \mathbbm{i} \phi, \phi \in \mathbb{R}$为
+纯虚数情形的变换成为
+\begin{equation} \label{eqn_omega_theta_component_img}
+\begin{aligned}
+&\Gamma' _{\lambda} = \Gamma _{\lambda}, & \lambda \neq \mu,  \lambda \neq \nu \\
+&\Gamma' _{\mu} = + \Gamma_{\mu} \cosh \phi + \mathbbm{i}\Gamma_{\nu} \sinh \phi ,& \mu \neq \nu \\
+&\Gamma' _{\nu} = - \mathbbm{i}\Gamma_{\mu} \sinh \phi + \Gamma_{\nu} \cosh \phi ,& \nu \neq \mu 
+\end{aligned}
+\end{equation}
+转动$\omega \left( {\mu \nu |\theta } \right)$还有如下性质
+\begin{equation} \label{eqn_omega_inv}
+\begin{aligned}
+  \omega^{-1} \left( {\mu \nu |\theta } \right)& = \omega 
+    \left( {\nu \mu |\theta }\right) = \omega\left( {\mu \nu |-\theta } \right)  \\
+  \omega \left( {\mu \nu |\theta } \right)& = \omega \left( {\nu \mu |-\theta } \right)
+\end{aligned}
+\end{equation}
+
+下面我们讨论式\eqref{eqn_omega_theta}转动$\omega$与其自旋表示$S(\omega)$间的关系。
+\begin{myprop} \label{prop_omega_s}
+  $2m$维线性空间$V$中的正交线性变换式\eqref{eqn_omega_theta}
+  $\omega \left( {\mu \nu |\theta } \right)$  对应的$2^m\times2^m$自旋表示矩阵的解析表达式为
+  \begin{equation} \label{eqn_omega_s}
+    S_{\mu \nu}(\theta) = \exp \left( - \frac{1}{2}\theta \Gamma_{\mu}  \Gamma_{\nu} \right)
+  \end{equation}
+  其中$ \Gamma_{\mu}, \Gamma_{\nu} $是满足式\eqref{gamma_anticomrule}的
+  线性空间$V$的两个不同基矢。当$\theta$是复数时，本命题也正确；$\theta$是
+  实数，$S$是幺正的，$\theta$是纯虚数，$S$是厄米的。
+\end{myprop}
+从$\omega \left( {\mu \nu |\theta } \right)$出发一步一步
+地解析求出$S_{\mu \nu}(\theta) $十分繁琐，对于这里
+而言是不必要的；我们只需要知道结论即可。
+
+下面讨论一下式\eqref{eqn_omega_s}的性质。
+注意$\mu \neq \nu$，$ \Gamma_{\mu}$ 与$ \Gamma_{\nu}$是反对易的，利用式\eqref{A2identity2}
+\begin{align*} 
+    S_{\mu \nu}(\theta) &= \exp \left( - \frac{1}{2}\theta \Gamma_{\mu}  \Gamma_{\nu} \right)
+       = \exp \left(  \mathbbm{i}  \frac{\theta}{2} \bigl( \mathbbm{i} \Gamma_{\mu}  \Gamma_{\nu}  \bigr) \right) \\
+    &= \cos  \frac{\theta}{2} - \Gamma_{\mu}  \Gamma_{\nu}    \sin \frac{\theta}{2} \\
+    S_{\mu \nu}^{-1}(\theta) &=
+       \exp \left( \frac{1}{2}\theta \Gamma_{\mu}  \Gamma_{\nu} \right)
+      = \cos  \frac{\theta}{2} + \Gamma_{\mu}  \Gamma_{\nu}    \sin \frac{\theta}{2} 
+\end{align*}
+利用上两式可以直接验证（不是证明）命题\ref{prop_omega_s}的正确性
+\begin{align*}
+  &\Gamma' _{\lambda} =  S_{\mu \nu}(\theta)  \Gamma _{\lambda} S_{\mu \nu}^{-1}(\theta)  
+         = \Gamma _{\lambda}, & \lambda \neq \mu,  \lambda \neq \nu \\
+  &\Gamma' _{\mu} =  S_{\mu \nu}(\theta)  \Gamma _{\mu} S_{\mu \nu}^{-1}(\theta)  
+         =  \Gamma_{\mu} \cos \theta + \Gamma_{\nu} \sin \theta ,& \mu \neq \nu \\
+  &\Gamma' _{\nu} =  S_{\mu \nu}(\theta)  \Gamma _{\nu} S_{\mu \nu}^{-1}(\theta)  
+         = - \Gamma_{\mu} \sin \theta + \Gamma_{\nu} \cos \theta ,& \nu \neq \mu 
+\end{align*}
+
+
+
+
+
+利用本征方程$\left\| {\lambda I - \omega} \right\| =0$，
+从式\eqref{eqn_omega_theta}可以很容易得到转动$\omega$的本征值
+：1（$2m-2$重简并），$e^{\pm \mathbbm{i}\theta}$（不简并）。与$\omega$
+对应的自旋表示$S_{\mu \nu}(\theta) $本征值可以这样变通地来求解。
+由狄拉克矩阵基本定理可知，式\eqref{eqn_omega_s}中基矢矩阵
+$ \Gamma_{\mu}, \Gamma_{\nu} $可以通过可逆变换矩阵$U$变成
+\begin{equation*}
+  X_1 = U  \Gamma_{\mu} U^{-1}, \quad Y_1 = U  \Gamma_{\nu} U^{-1}
+\end{equation*}
+则
+\begin{equation}\label{eqn_diag_gg}
+  U  \Gamma_{\mu}  \Gamma_{\nu} U^{-1} = X_1 Y_1 = \mathbbm{i} Z_1
+   = \begin{pmatrix}\mathbbm{i}&0 \\0&-\mathbbm{i} \end{pmatrix}
+     \otimes 1      \otimes \cdots      \otimes 1
+\end{equation}
+而与其对应的自旋表示$S_{\mu \nu}(\theta) $为
+\begin{align} 
+    U S_{\mu \nu}(\theta)   U^{-1}  & = \cos  \frac{\theta}{2} U I U^{-1} 
+     - U \Gamma_{\mu}  \Gamma_{\nu}   U^{-1}  \sin \frac{\theta}{2} \notag  \\
+    &=  \cos  \frac{\theta}{2}   -  \mathbbm{i} Z_1  \sin \frac{\theta}{2}  
+      = \exp  \left( - \mathbbm{i}  \frac{\theta}{2} Z_1  \right ) \notag \\
+    & = diag \left ( 
+    \underbrace{e^{- \mathbbm{i}  \frac{\theta}{2}} , \cdots,
+        e^{- \mathbbm{i}  \frac{\theta}{2}}  }_{2^{m-1}} \ , \ 
+    \underbrace{e^{ \mathbbm{i}  \frac{\theta}{2}} , \cdots,e^{ \mathbbm{i}  \frac{\theta}{2}}  }_{2^{m-1}}     \right )  \label{eqn_s_diag}
+\end{align}
+因为可逆变换$U$不会改变矩阵本征值，所以
+$S_{\mu \nu}(\theta) $的本征值是：$e^{\pm \mathbbm{i}  \frac{\theta}{2}}$，
+每个都是${2^{m-1}}$重简并。
+
+\begin{myprop} \label{prop_eigen_s}
+给定$2m$维线性空间$V$，其基矢是满足式\eqref{gamma_anticomrule}的
+矩阵$\Gamma _\mu, \mu=1,2,\cdots,2m$。
+转动$ \omega \left( {\mu \nu |\theta } \right)$是式\eqref{eqn_omega_theta}。
+设$\Omega$是$m$个互相对易的平面转动乘积，即
+  \[  \Omega =  \omega \left( {\alpha \beta |\theta_1 } \right) 
+   \omega \left( {\gamma \delta |\theta_2 } \right) 
+        \cdots \omega \left( {\mu \nu |\theta_m } \right) \]
+其中$ \{\alpha, \beta\},  \{\gamma, \delta\} \cdots \{\mu, \nu\} $是一组组整数对，
+这些两两不同的整数取自$(1,2,\cdots,2m)$；任何两个整数对也是两两不同的。
+比如不能有$ \{\alpha, \alpha\}$情形，也不能有$ \{\alpha, \beta\},\{\beta, \nu\} $出现，
+则可知$m$个$\Gamma$矩阵对遍历了线性空间$V$的$2m$个基矢；
+且任意两个$\Gamma$矩阵对都是对易的，
+即$ \bigl[ \Gamma_{\alpha} \Gamma_{\beta}, \Gamma_{\gamma} \Gamma_{\delta} \bigr]=0$。
+
+如下几条结论也正确
+
+(i) 由式\eqref{eqn_ss_oo}得
+\begin{equation} \label{eqn_s_product}
+ S(\Omega) =  \exp  \left(-  \frac{\theta_1}{2} \Gamma_{\alpha} \Gamma_{\beta}  \right )
+   \exp  \left(-  \frac{\theta_2}{2} \Gamma_{\gamma} \Gamma_{\delta} \right ) \cdots 
+   \exp  \left(-  \frac{\theta_m}{2} \Gamma_{\mu} \Gamma_{\nu} \right ) 
+\end{equation}
+
+
+(ii) $\Omega$的$2m$个本征值是
+\[ e^{\pm \mathbbm{i}  \theta_1} , e^{\pm \mathbbm{i}  \theta_2} ,\cdots, e^{\pm \mathbbm{i}  \theta_m} \]
+且这些本征值都不简并。
+
+(iii) $S(\Omega) $的本征值是
+\[ \exp\left[\frac{ \mathbbm{i}}{2} \left(\pm \theta_1\pm \theta_2 \pm \cdots \pm \theta_m \right) \right] \]
+其中$\theta$前的$\pm$都可独立选择，共有$2^m$中选择方式，
+所以有$2^m$个本征值。
+\end{myprop}
+\begin{proof}
+(i)  显然正确。
+
+(ii) 一定可以通过一个可逆的初等矩阵$M_p$（见任意一本线性代数教材）
+使得矩阵$\Omega'= M_p \Omega M_p ^{-1}$变成
+\[ \Omega' = \left( {\begin{array}{*{20}{c}}
+  {\cos {\theta _1}}&{\sin {\theta _1}}&{}&{}&{}&{}&{} \\ 
+  { - \sin {\theta _1}}&{\cos {\theta _1}}&{}&{}&{}&{}&{} \\ 
+  {}&{}&{\cos {\theta _2}}&{\sin {\theta _2}}&{}&{}&{} \\ 
+  {}&{}&{ - \sin {\theta _2}}&{\cos {\theta _2}}&{}&{}&{} \\ 
+  {}&{}&{}&{}& \ddots &{}&{} \\ 
+  {}&{}&{}&{}&{}&{\cos {\theta _m}}&{\sin {\theta _m}} \\ 
+  {}&{}&{}&{}&{}&{ - \sin {\theta _m}}&{\cos {\theta _m}} 
+\end{array}} \right) \]
+
+\noindent 其中未标出矩阵元皆为零。这相当于重排基矢$\Gamma$顺序。
+由于$M_p$可逆，所以不会改变矩阵$\Omega$的本征值。
+而$\Omega'$的本征值如命题\ref{prop_eigen_s}中的(ii)所述。
+
+(iii) 因为$ \bigl[ \Gamma_{\alpha} \Gamma_{\beta}, \Gamma_{\gamma} \Gamma_{\delta} \bigr]=0$
+所以\eqref{eqn_s_product}中的自旋表示可对易，即任何两个
+ $ \bigl[S_{\alpha\beta}(\theta_i),S_{\gamma\delta}(\theta_j) \bigr]=0$。
+这说明所有的$m$个$S_{\alpha\beta}(\theta)$可以同时对角化。
+如式\eqref{eqn_diag_gg}所述，一个$ \Gamma$矩阵对被对角化后，
+是某个$\mathbbm{i} Z_{\alpha}$，即
+$ U  \Gamma_{\mu}  \Gamma_{\nu} U^{-1}  = \mathbbm{i} Z_{\alpha} $。
+由于\eqref{eqn_s_product}中的$\Gamma$矩阵对两两不同，
+这$m$个$ \Gamma$矩阵对被对角化后一定遍历所有$\mathbbm{i} Z_{\alpha}$。
+这就是说
+\begin{equation*} 
+    U_{all} S(\Omega)   U_{all}^{-1}   = \prod _{\alpha=1}^{m}
+      \exp  \Bigl( - \mathbbm{i}  \frac{1}{2} \theta_{\alpha} Z_{\alpha}  \Bigr ) 
+\end{equation*}
+完成上式乘积后，所有对角矩阵元就是命题(iii)中所列的$2^m$个本征值。
+
+本命题中的全部宗量$\theta$可以是复数，结论同样成立。
+例如纯虚数宗量$\theta = \mathbbm{i} \phi, \phi \in \mathbb{R}$，(iii)中的本征值成为
+$\exp\left[\frac{ 1}{2} \left(\pm \phi_1\pm \phi_2 \pm \cdots \pm \phi_m \right) \right]$。
+\end{proof}
+
+
+
+\section{二维Ising模型的矩阵形式} \label{sec_ising_matrix}
+由第\ref{sec_intro}节可知，二维Ising模型解归结为求格点在各种
+可能位形下的配分函数\eqref{ising_partition}。
+下面将配分函数化为转移矩阵形式。
+\subsection{转移矩阵}
+设有一个$2^{m}\times2^{m}$维的矩阵$P$，其矩阵元定义为
+\begin{equation} \label{p_transfer_matrix}
+  \langle \mu ^{\tau} | P | \mu ^{\tau+1} \rangle  \overset{def}{=}
+    \exp \left\{ -\beta \left[ \hat{H}_{B}^{\tau} +  \hat{H}_{inner}^{\tau}  
+      + \hat{H}_{outer}^{\tau,\tau+1} \right]  \right\}
+\end{equation}
+则配分函数\eqref{ising_partition}变为
+\begin{align} 
+  \hat{Q}(T,B) & = \sum ^{}_{\mu ^1} \cdots \sum ^{}_{\mu ^n} 
+    \langle \mu ^{1} | P | \mu ^{2} \rangle \langle \mu ^{2} | P | \mu ^{3} \rangle 
+    \cdots \langle \mu ^{n} | P | \mu ^{1} \rangle \label{ising_partition_matrix1}  \\
+    &=  \sum ^{}_{\mu ^1}  \langle \mu ^{1} | P^n | \mu ^{1} \rangle = tr( P^n ) \label{ising_partition_matrix2}
+\end{align}
+由于我们讨论的Ising模型是周期性的，同时每行的自旋位形是完备基，所以可以从
+式\eqref{ising_partition_matrix1}变到\eqref{ising_partition_matrix2}。
+
+由于相似变换不影响矩阵迹，我们可以把式\eqref{ising_partition_matrix2}中的矩阵变成对角矩阵
+加以计算。设非奇异矩阵$U$将$P$对角化
+\begin{equation} \label{p_matrix_diag}
+P_{diag}=diag(\lambda_{1},\lambda_{2},\cdots,\lambda_{2^m}) = UPU^{-1}
+\end{equation}
+其中$\lambda_{1},\lambda_{2},\cdots,\lambda_{2^m}$是矩阵$P$的本征值。
+因为有
+\begin{align*}
+  tr(P^n) & =tr(U^{-1}UP^n)
+    \xlongequal{\eqref{chde:eqn_trace_abc}} tr(UP^nU^{-1}) \\
+   & =tr(UPU^{-1}UPU^{-1} \cdots UPU^{-1}) \\
+   & =tr(P_{diag}P_{diag} \cdots P_{diag}) \\
+   & =tr(P_{diag}^n)
+\end{align*}
+所以配分函数
+\begin{equation} \label{ising_partition_pmatrix}
+  \hat{Q}(T,B)  = \sum ^{2^m}_{i =1}  (\lambda _i)^n
+\end{equation}
+设所有本征值$\lambda _i$都是正的（以后会证明），且$\lambda _{max}$是最大本征值。则有
+\begin{equation} \label{Q_lmabda_max}
+  \lambda _{max} ^n \leqslant \hat{Q}  \leqslant 2^m \lambda _{max} ^n
+\end{equation}
+因$ \hat{H}_{B}^{\tau},  \hat{H}_{inner}^{\tau} , \hat{H}_{outer}^{\tau,\tau+1}$都与$m$同量级，
+所以由式\eqref{p_transfer_matrix}可以知道，当$m$很大时，$P$的本征值是$e^m$量级的数。
+对式\eqref{Q_lmabda_max}取对数{\footnote{$\ln \equiv \log \equiv \log _e, \lg\equiv \log _{10}$}}，有
+\begin{equation} \label{lmabda_max}
+\begin{aligned}
+  {}& \frac{1}{m} \log \lambda _{max}  \leqslant  \frac{1}{m n} \log \hat{Q}  \leqslant 
+     \frac{1}{m} \log \lambda _{max} + \frac{1}{n} \log 2   \\
+  \Rightarrow & \mathop {\lim } \limits_{m,n \to \infty }  \frac{1}{m n}\log \hat{Q}
+     =  \mathop {\lim } \limits_{m,n \to \infty }  \frac{1}{m} \log \lambda _{max}  = {\text{有限值}}
+\end{aligned}
+\end{equation}
+式\eqref{lmabda_max}说明，只需要找到矩阵$P$的最大本征值就可以计算配分函数$\hat{Q}$。
+
+
+
+\subsection{转移矩阵$P$的矩阵元}
+{\textbf{\kaishu{为简单起见，将$\beta J$简记为$J$，将$\beta \mu_{0}B$简记为$B$}}}。
+
+由式\eqref{ising_Hb},\eqref{ising_Hinner},\eqref{ising_Houter}和\eqref{p_transfer_matrix}，
+可知转移矩阵$P$的矩阵元
+\begin{equation} \label{p_transfer_matrix_spin}
+  \langle s ^{\tau}_{1},  s ^{\tau}_{2},\cdots,s ^{\tau}_{m} | P |
+     s ^{\tau+1}_{1}, s ^{\tau+1}_{2},\cdots,s ^{\tau+1}_{m} \rangle 
+       = \prod\limits_{\rho =1}^{m} e^{ B s ^{\tau}_{\rho}} 
+            e^{ J s ^{\tau}_{\rho} s ^{\tau}_{\rho+1} } 
+            e^{ J' s ^{\tau}_{\rho} s ^{\tau+1}_{\rho} }
+\end{equation}
+由上式我们可以把矩阵$P$写成三个$2^m\times 2^m$矩阵$V'_1,V_2,V_3$的乘积，它们的定义是
+\begin{align} 
+  & \langle s ^{\tau}_{1},  s ^{\tau}_{2},\cdots,s ^{\tau}_{m} | V'_1 |
+     s ^{\tau+1}_{1}, s ^{\tau+1}_{2},\cdots,s ^{\tau+1}_{m} \rangle  
+        \overset{def}{=} \prod\limits_{\rho =1}^{m} e^{ J' s ^{\tau}_{\rho} s ^{\tau+1}_{\rho} } 
+        \label{v1prime_matrix} \\
+  &\langle s ^{\tau}_{1},  s ^{\tau}_{2},\cdots,s ^{\tau}_{m} | V_2 |
+     s ^{\tau+1}_{1}, s ^{\tau+1}_{2},\cdots,s ^{\tau+1}_{m} \rangle  
+        \overset{def}{=}  \delta_{s ^{\tau}_{1} s ^{\tau+1}_{1}} \cdots \delta_{s ^{\tau}_{m} s ^{\tau+1}_{m}} 
+       \prod\limits_{\rho =1}^{m} e^{ J s ^{\tau}_{\rho} s ^{\tau}_{\rho+1} } 
+       \label{v2_matrix} \\
+  & \langle s ^{\tau}_{1}, s ^{\tau}_{2},\cdots,s ^{\tau}_{m} | V_3 |
+     s ^{\tau+1}_{1}, s ^{\tau+1}_{2},\cdots,s ^{\tau+1}_{m} \rangle  
+       \overset{def}{=}  \delta_{s ^{\tau}_{1} s ^{\tau+1}_{1}} \cdots \delta_{s ^{\tau}_{m} s ^{\tau+1}_{m}} 
+        \prod\limits_{\rho =1}^{m} e^{ B s ^{\tau}_{\rho}}  \label{v3_matrix}
+\end{align}
+其中$ \delta_{s ^{\tau}_{\rho} s ^{\tau+1}_{\rho}}$是Kronecker符号。所以有
+\begin{equation} \label{pv1primev2v3}
+  P=V'_1 V_2 V_3
+\end{equation}
+求矩阵$P$的本征值问题，现在化为求矩阵$V'_1,V_2,V_3$本征值问题；
+$V'_1,V_2,V_3$是相互对易的。
+
+\subsection{$V'_1,V_2$和$V_3$的自旋矩阵表示}
+我们应用第\ref{sec_math}节中的知识将矩阵$V'_1,V_2,V_3$化为自旋矩阵的直积。
+
+\subsubsection{$V'_1$的表示}
+由式\eqref{matrix_directproductn}和\eqref{v1prime_matrix}可知，$V'_1$是$m$个$2\times2$
+相同矩阵$a$的直乘，即有
+\begin{equation*} 
+  V'_1 = a \otimes a \otimes \cdots \otimes a
+\end{equation*}
+其中矩阵$a$的矩阵元是
+\begin{equation*} % \label{v1prime_atmp}
+   \langle s ^{\tau}_{\rho} | a | s ^{\tau+1}_{\rho} \rangle = 
+   \exp({ J' s ^{\tau}_{\rho} s ^{\tau+1}_{\rho} })
+\end{equation*}
+$s ^{\tau}_{\rho}$和$ s ^{\tau+1}_{\rho} $分别可取$\pm 1$的数值，所以有
+\begin{equation*} 
+a=
+\begin{pmatrix}
+e^{ J'} & e^{- J'} \\
+e^{- J'} & e^{ J'}
+\end{pmatrix}
+=1 \cdot e^{ J'} + X e^{- J'}
+\end{equation*}
+令
+\begin{equation*} 
+  \alpha \cosh \Theta = e^{ J'}, \quad  \alpha \sinh \Theta = e^{- J'}
+\end{equation*} 
+可得
+\begin{equation} \label{eqn_theta}
+  \tanh \Theta = e^{-2 J'}, \quad  \alpha = \sqrt{2 \sinh(2 J')}
+\end{equation} 
+应用式\eqref{A2identity1}，可得
+\begin{equation} \label{a2_J}
+  a = {(2 \sinh(2 J'))^{\tfrac{1}{2}}} e^{\Theta X}
+\end{equation} 
+这样就可以求得$V'_1$由$m$个矩阵直积表示
+\begin{equation} \label{v1prime_a}
+  V'_1 ={(2 \sinh(2 J'))^{\tfrac{m}{2}}} e^{\Theta X}   \otimes e^{\Theta X}  \otimes \cdots \otimes e^{\Theta X} 
+\end{equation}
+
+再应用式\eqref{A2identity1}，\eqref{otimes2times4_eqn}和\eqref{otimes2times2n_eqn}，可以证明
+\begin{equation*} 
+\begin{aligned}
+  e^{\Theta X}   \otimes e^{\Theta X} = &  ( \cosh \Theta + X \sinh \Theta ) \otimes ( \cosh \Theta + X \sinh \Theta ) \\
+     = & (1 \otimes 1)   \cosh \Theta  \cosh \Theta + (X \otimes X)   \sinh \Theta  \sinh \Theta \\
+       {}& +  (X \otimes 1+ 1 \otimes X)   \sinh \Theta  \cosh \Theta \\
+     = & \bigl[ (1 \otimes 1)   \cosh \Theta  + (X \otimes 1)   \sinh \Theta  \bigr] \\
+       {}& \times \bigl[ (1 \otimes 1)   \cosh \Theta  + (1 \otimes X)   \sinh \Theta  \bigr] \\
+     = & e^{\Theta (X \otimes 1)}   e^{\Theta (1 \otimes X)}  \\
+     = & e^{\Theta X_1}   e^{\Theta  X_2 }  
+\end{aligned}
+\end{equation*}
+用数学归纳法可以证明
+\begin{equation}  \label{v1_x}
+  \underbrace {e^{\Theta X}   \otimes \cdots  \otimes e^{\Theta X}}_{m} 
+    =  e^{\Theta X_1} \cdots  e^{\Theta  X_m }  =  \prod _{\rho=1}^{m} e^{\Theta X_{\rho}}
+     \overset{def}{=}  V_1
+\end{equation}
+因此式\eqref{v1prime_a}可以改写为
+\begin{equation} \label{v1prime_v1}
+  V'_1 ={(2 \sinh(2 J'))^{\tfrac{m}{2}}} V_1
+\end{equation}
+
+\subsubsection{$V_2$的表示}
+由式\eqref{matrix_directproductn}和\eqref{v2_matrix}可知，$V_2$是$m$个$4\times4$
+相同矩阵$b$的（部分）直乘，即
+\begin{equation*} 
+  V_2 = b \otimes b \otimes \cdots \otimes b
+\end{equation*}
+其中矩阵$b$的矩阵元是
+\begin{equation*} 
+   \langle s ^{\tau}_{\rho} | b | s ^{\tau+1}_{\rho} \rangle = 
+       \delta_{s ^{\tau}_{\rho} s ^{\tau+1}_{\rho}} \times \delta_{s ^{\tau}_{\rho+1} s ^{\tau+1}_{\rho+1}} 
+       \times \exp({ J s ^{\tau}_{\rho} s ^{\tau}_{\rho+1} })
+\end{equation*}
+
+矩阵$b$的行指标是$s ^{\tau}_{\rho} s ^{\tau}_{\rho+1}$，列指标是$s ^{\tau+1}_{\rho} s ^{\tau+1}_{\rho+1}$。
+其中$s ^{\tau}_{\rho}$和$s ^{\tau}_{\rho+1}$都可以取值$\pm 1$，很明显它是对角的
+\begin{align*} 
+  b &= diag (e^{ J}, e^{- J}, e^{- J}, e^{ J}) \\
+    &= \cosh( J) diag(1,1,1,1) + \sinh( J) diag(1,-1,-1,1)  \\
+    &= (1\otimes 1)   \cosh( J) +  (Z\otimes 1) (1\otimes Z) \sinh( J) \\
+    &= (1\otimes 1)   \cosh( J) +  (Z\otimes Z) \sinh( J) \\
+    &= e^{ J Z_1 Z_2}
+\end{align*}
+
+第一格点矩阵$b_{1}$的行列指标分别是$s ^{\tau}_{1} s ^{\tau}_{2}$，$s ^{\tau+1}_{1} s ^{\tau+1}_{2}$，
+与之相邻的第二格点矩阵$b_{2}$的行列指标分别是$s ^{\tau}_{2} s ^{\tau}_{3}$，$s ^{\tau+1}_{2} s ^{\tau+1}_{3}$。
+需要注意的是在进行$ b_{1} \otimes b_{2} $运算过程中，重复指标应该自动去掉；我们姑且
+把这种直乘叫做部分直乘（或半直乘）。部分直乘只将矩阵维数翻2倍，而不是翻4倍。这样进行$m$次部分直乘后，
+在周期性边界条件下仍旧得到$2^m \times 2^m$矩阵。
+
+应用式\eqref{A2identity1}，\eqref{otimes2times4_eqn}和\eqref{otimes2times2n_eqn}，直接计算
+\begin{align*} 
+  b \otimes b  = & e^{ J Z_1 Z_2} \otimes e^{ J Z_1 Z_2}  \\
+     = & \bigl[  (1\otimes 1)   \cosh( J) +  (Z\otimes Z)  \sinh( J) \bigr] \\
+      {} & \otimes \bigl[  (1\otimes 1)   \cosh( J) +  (Z\otimes Z)  \sinh( J) \bigr] \\
+     = & \Bigl[  (1\otimes 1\otimes 1)   \cosh( J) + \bigl((Z\otimes Z)  \otimes  1 \bigr) \sinh( J) \Bigr] \\
+      {} & \times \Bigl[  (1\otimes 1\otimes 1)   \cosh( J) + \bigl (1 \otimes  (Z\otimes Z)  \bigr)  \sinh( J) \Bigr] \\
+     = & \Bigl[  (1\otimes 1\otimes 1)   \cosh( J) +   (Z_1 Z_2) \sinh( J) \Bigr] \\
+      {} & \times \Bigl[  (1\otimes 1\otimes 1)   \cosh( J) + ( Z_2 Z_3)   \sinh( J) \Bigr] \\
+     = & e^{ J Z_1 Z_2} e^{ J Z_2 Z_3}
+\end{align*}
+同样用数学归纳法可证在做完$m$次部分直乘之后，有
+\begin{equation} \label{v2_zz}
+  V_2 = \prod _{\rho=1}^{m} e^{  J Z_{\rho} Z_{\rho+1}}
+\end{equation}
+式\eqref{v2_zz}中的$Z_{m+1} \overset{def}{=} Z_1$。
+
+\subsubsection{$V_3$的表示}
+由式\eqref{matrix_directproductn}和\eqref{v3_matrix}可知，$V_3$是$m$个$2\times2$
+相同矩阵$c$的直乘，即
+\begin{equation*} 
+  V_3 = c \otimes c \otimes \cdots \otimes c
+\end{equation*}
+其中矩阵$c$的矩阵元是
+\begin{equation*} 
+   \langle s ^{\tau}_{\rho} | c | s ^{\tau+1}_{\rho} \rangle = 
+       \delta_{s ^{\tau}_{\rho} s ^{\tau+1}_{\rho}} \exp({ B s ^{\tau}_{\rho} })
+\end{equation*}
+显然，$c$是个对角矩阵
+\begin{equation*} 
+c=
+\begin{pmatrix}
+e^{ B} & 0 \\
+0 & e^{- B}
+\end{pmatrix}
+=1 \cdot e^{ B} + Z e^{ B}
+= e^{ B Z}
+\end{equation*}
+再应用式\eqref{A2identity1}，\eqref{otimes2times4_eqn}和\eqref{otimes2times2n_eqn}，可以得到
+\begin{equation*} 
+  c \otimes c = e^{ B Z} \otimes e^{ B Z} = e^{ B Z_1} \cdot e^{ B Z_2} 
+\end{equation*}
+同样用数学归纳法可证在做完$m$次直乘之后，有
+\begin{equation} \label{v3_zz}
+  V_3 = \prod _{\rho=1}^{m} e^{  B Z_{\rho}}
+\end{equation}
+
+这样\eqref{pv1primev2v3}式变为
+\begin{equation} \label{pv1v2v3}
+ P=  {(2 \sinh(2 J'))^{\tfrac{m}{2}}} V \overset{def}{=}
+      {(2 \sinh(2 J'))^{\tfrac{m}{2}}} V_1 V_2 V_3
+\end{equation}
+其中$V_1, V_2, V_3$分别由式\eqref{v1_x}，\eqref{v2_zz}和\eqref{v3_zz}定义。
+
+单体配分函数可以表示成，由式\eqref{lmabda_max}，有
+\begin{equation} \label{eqn_Q_v}
+\begin{aligned}
+  {}& \mathop {\lim } \limits_{m,n \to \infty }  \frac{1}{m n}\log \hat{Q}
+      = \mathop {\lim } \limits_{m,n \to \infty }  \frac{1}{m n}\log tr(P^n) \\
+  = & \mathop {\lim } \limits_{m,n \to \infty }  \frac{1}{m n}\log \Bigl[
+       {\bigl(2 \sinh(2 J')\bigr)^{\tfrac{mn}{2}}} tr\bigl((V_1 V_2 V_3)^n\bigr) \Bigr] \\
+  = & \frac{1}{2}\log \bigl(2 \sinh(2 J') \bigr) + 
+      \mathop {\lim } \limits_{m,n \to \infty }\frac{1}{m n}
+        \log tr\bigl((V_1 V_2 V_3)^n\bigr) \\
+  = & \frac{1}{2}\log \bigl(2 \sinh(2 J') \bigr) + 
+      \mathop {\lim } \limits_{m,n \to \infty }\frac{1}{m} \log \Lambda_{max}
+\end{aligned}
+\end{equation}
+其中$\Lambda_{max}$是式\eqref{pv1v2v3}中$V$的最大本征值。
+
+
+
+
+\subsection{转移矩阵$P$的$\Gamma$矩阵表示}
+从式\eqref{gamma_1-2m}和\eqref{gamma_anticomrule}可以得到
+\begin{equation*}
+  \Gamma_{2\alpha}\Gamma_{2\alpha-1}= Y_{\alpha} Z_{\alpha} = \mathbbm{i} X_{\alpha}
+\end{equation*}
+将上式带入式\eqref{v1_x}
+\begin{equation}  \label{v1_gamma}
+    V_1 =  \prod _{\rho=1}^{m} \exp({\Theta X_{\rho}} )
+      =   \prod _{\rho=1}^{m} \exp \bigl({- \mathbbm{i} \Theta \Gamma_{2\rho}\Gamma_{2\rho-1}} \bigr) 
+\end{equation}
+
+从式\eqref{pauli_matrices_dirprod_property}，\eqref{gamma_1-2m}，
+\eqref{gamma_2mp1}和\eqref{gamma_anticomrule}可以得到
+\begin{align*}
+  & \Gamma_{2\alpha+1}\Gamma_{2\alpha}  = X_{\alpha} Y_{\alpha} Z_{\alpha+1}
+    = \mathbbm{i} Z_{\alpha} Z_{\alpha+1} \\
+  & \Gamma_{2m+1}\Gamma_{2m}  =   \mathbbm{i} Z_{m} \Rightarrow  
+    \mathbbm{i}  \Gamma_{2m+1}\Gamma_{1}   \Gamma_{2m}    =   Z_{m}  Z_{1} 
+\end{align*}
+由上式可以将$V_2$改写
+\begin{align}
+  V_2 & = \prod _{\rho=1}^{m} e^{  J Z_{\rho} Z_{\rho+1}}
+    = \exp \bigl({  J Z_{m} Z_{1}} \bigr) \prod _{\rho=1}^{m-1} 
+       \exp \bigl({  J Z_{\rho} Z_{\rho+1}} \bigr) \notag \\
+   &= \exp \bigl({ \mathbbm{i}   J   \Gamma_{2m+1}\Gamma_{1}  
+       \Gamma_{2m}    } \bigr) \prod _{\rho=1}^{m-1} 
+       \exp \bigl({ -\mathbbm{i}  J \Gamma_{2\rho+1}\Gamma_{2\rho}  } \bigr)  \label{v2_gamma}
+\end{align}
+
+从式\eqref{pauli_matrices_dirprod_property}，\eqref{gamma_1-2m}，
+\eqref{gamma_2mp1}和\eqref{gamma_anticomrule}可以得到
+\begin{equation*}
+   \mathbbm{i}^{\alpha-1} \Gamma_{1}\Gamma_{2}  \times \Gamma_{3}\Gamma_{4} \times
+     \cdots\times \Gamma_{2\alpha-3}\Gamma_{2\alpha-2}  \times\Gamma_{2\alpha-1} = Z_{\alpha}
+\end{equation*}
+因此$V_3$的定义可以变为
+\begin{equation} \label{v3_gamma}
+  V_3 = \prod _{\rho=1}^{m} \exp({  B Z_{\rho}})
+     = \prod _{\rho=1}^{m} \exp \bigl({  \mathbbm{i}^{\rho-1}  B 
+        \Gamma_{1}\Gamma_{2}  \cdots \Gamma_{2\rho-1}} \bigr)
+\end{equation}
+
+我们先考虑没有磁场情形。转移矩阵式\eqref{pv1v2v3}的$V$变为
+\begin{equation} \label{vgamma}
+\begin{aligned} 
+  V= V_2 V_1 V_3     & =   \exp \bigl({ \mathbbm{i}   J
+     \Gamma_{2m+1}\Gamma_{1}   \Gamma_{2m}    } \bigr)  \prod _{\rho=1}^{m-1} 
+     \exp \bigl({ -\mathbbm{i}  J \Gamma_{2\rho+1}\Gamma_{2\rho}  } \bigr) \\
+     & \times  \prod _{\lambda=1}^{m} \exp \bigl({- \mathbbm{i} 
+         \Theta \Gamma_{2\lambda}\Gamma_{2\lambda-1}} \bigr) 
+       \times       \prod _{\pi=1}^{m} \exp \bigl(0 \bigr)
+\end{aligned}
+\end{equation}
+其中$\Theta$定义如式\eqref{eqn_theta}所述。
+
+由$\Gamma_{2m+1}$的性质有
+\begin{equation*} 
+    ( \mathbbm{i} \Gamma_{2m+1}\Gamma_{1}   \Gamma_{2m} )  
+      ( \mathbbm{i} \Gamma_{2m+1}\Gamma_{1}   \Gamma_{2m} )
+     =  \Gamma_{2m+1}^{2} \Gamma_{1}^{2} \Gamma_{2m} ^{2}
+     =1 
+\end{equation*}
+所以由式\eqref{A2identity1}容易得到下式
+\begin{align*} 
+     \exp \bigl(& { \mathbbm{i}   J  \Gamma_{2m+1}\Gamma_{1}   \Gamma_{2m}    } \bigr) \\
+      =& \cosh(   J) +  \mathbbm{i}   \Gamma_{2m+1}\Gamma_{1}   \Gamma_{2m}  \sinh(  J) \\
+      =& \frac{1}{2}(1+ \Gamma_{2m+1})  \bigl( \cosh(   J) 
+        +  \mathbbm{i}  \Gamma_{1}   \Gamma_{2m}  \sinh(  J) \bigr) \\
+        & +\frac{1}{2}(1- \Gamma_{2m+1})  \bigl( \cosh(   J) 
+         -  \mathbbm{i}  \Gamma_{1}   \Gamma_{2m}  \sinh(  J) \bigr) \\
+      =& \frac{1}{2}(1+ \Gamma_{2m+1}) \exp\bigl( \mathbbm{i}   J \Gamma_{1}   \Gamma_{2m} \bigr) \\
+        &+ \frac{1}{2}(1- \Gamma_{2m+1}) \exp \bigl( - \mathbbm{i}   J \Gamma_{1}   \Gamma_{2m} \bigr)
+\end{align*}
+将上式带入\eqref{vgamma}，便得到
+\begin{equation} \label{eqn_v-vpm}
+  V=   \frac{1}{2}(1+ \Gamma_{2m+1}) V^{+}  + \frac{1}{2}(1- \Gamma_{2m+1}) V^{-}
+\end{equation}
+其中
+\begin{align} \label{eqn_vpm}
+  V^{\pm}&=  \exp \bigl( \pm \mathbbm{i}J\Gamma_{1}\Gamma_{2m} \bigr)\prod _{\rho=1}^{m-1} 
+       \exp \bigl({ -\mathbbm{i}  J \Gamma_{2\rho+1}\Gamma_{2\rho}  } \bigr) \\
+       & \times  \prod _{\lambda=1}^{m} \exp \bigl({- \mathbbm{i} 
+           \Theta \Gamma_{2\lambda}\Gamma_{2\lambda-1}} \bigr)  \notag
+\end{align}
+
+由$\Gamma_{2m+1}$的性质容易求得
+$\Gamma_{2m+1}$与式\eqref{eqn_vpm}的对易关系
+\begin{align} 
+   & \bigl[ \Gamma_{2m+1}, V^{\pm} \bigr] =0 \label{eqn_gamma_vpm_1} \\
+   & \bigl[ (1+\Gamma_{2m+1})V^{+}, (1-\Gamma_{2m+1})V^{-}\bigr] =0  \label{eqn_gamma_vpm_2}
+\end{align}
+式\eqref{eqn_gamma_vpm_2}说明式\eqref{eqn_v-vpm}中等号右端的两项能同时对角化。
+
+
+\section{$\Gamma _{2m+1}$矩阵的对角化}
+为求得式\eqref{eqn_v-vpm}中$V$的本征值，必须使矩阵$\Gamma _{2m+1}$和
+$V^{\pm}$同时对角化。为此，我们先把$\Gamma _{2m+1}$矩阵对角化，再得到
+$V^{\pm}$在$\Gamma _{2m+1}$对角化表象中的表示，进而讨论$V^{\pm}$本征值性质。
+
+因$X$的本征值是$\pm 1$，而$  \Gamma _{2m+1} = X \otimes X \otimes \cdots  \otimes X $，
+$\Gamma _{2m+1}^{2}=1$；所以$\Gamma _{2m+1}$的本征值是$\pm 1$，
+且$+1$和$-1$数目相等，都是$2^{m-1}$个。
+
+设有非奇异矩阵$R$使$\Gamma _{2m+1}$对角化
+\begin{align} 
+  \tilde {\Gamma} _{2m+1} &= R \Gamma _{2m+1} R^{-1}  \label{eqn_gamma_diag_1} \\
+    & = diag \bigl(\  \underbrace{(1,\cdots,1)}_{2^{m-1}}, 
+       \  \underbrace{(-1,\cdots,-1)}_{2^{m-1}} \ \bigr)  \label{eqn_gamma_diag_2} 
+\end{align}
+
+把矩阵$R$作用到式\eqref{eqn_v-vpm}
+\begin{equation} \label{eqn_v-vpm_r}
+  \tilde{V} \overset{def}{=} RVR^{-1} =  
+        \frac{1}{2}(1+\tilde{\Gamma}_{2m+1})  \tilde {V}^{+}  
+     + \frac{1}{2}(1- \tilde{\Gamma}_{2m+1})  \tilde {V}^{-}
+\end{equation}
+其中$\tilde {V}^{\pm}=  RV^{\pm}R^{-1}$。
+
+从式\eqref{eqn_gamma_vpm_1}可以得到$ \bigl[ \tilde{ \Gamma}_{2m+1},\tilde{ V}^{\pm} \bigr] =0$，
+所以从式\eqref{eqn_gamma_diag_2}必然可以求得
+\begin{equation} \label{eqn_tildevpm}
+  \tilde{V} ^{\pm} =  
+\begin{pmatrix}
+ \mathfrak{A}^{\pm} &0 \\
+0  &\mathfrak{B}^{\pm}
+\end{pmatrix}
+\end{equation}
+其中$ \mathfrak{A}^{\pm},\mathfrak{B}^{\pm}$是$2^{m-1}$维方阵，但不一定是对角化的。
+容易看出有如下式子
+\begin{align} 
+  & \frac{1}{2} \bigl(1+ \tilde {\Gamma} _{2m+1}  \bigr)  \tilde{V} ^{+} =
+\begin{pmatrix}
+1 &0 \\
+0  &0
+\end{pmatrix} \cdot
+\begin{pmatrix}
+\mathfrak{A}^{+} &0 \\
+0  &\mathfrak{B}^{+}
+\end{pmatrix} = 
+\begin{pmatrix}
+ \mathfrak{A}^{+} &0 \\
+0  & 0
+\end{pmatrix} \label{eqn_gamma_ap} \\
+  & \frac{1}{2} \bigl(1- \tilde {\Gamma} _{2m+1}  \bigr)  \tilde{V} ^{-} =
+\begin{pmatrix}
+0 &0 \\
+0  & \mathfrak{B}^{-} 
+\end{pmatrix}  \label{eqn_gamma_bm} 
+\end{align}
+所以式\eqref{eqn_v-vpm_r}就变成
+\begin{equation} \label{eqn_tildev_ab}
+  \tilde{V} =  
+    \begin{pmatrix}
+     \mathfrak{A}^{+} &0 \\
+    0  &\mathfrak{B}^{-}
+    \end{pmatrix}
+\end{equation}
+这样，为了使转移矩阵\eqref{pv1v2v3}中$V$对角化，我们只需使式\eqref{eqn_tildev_ab}
+对角化即可；因为$ \tilde{V} $与$V$相似等价，有相同的本征值。而$ \tilde{V} $是
+分块矩阵，我们只需使式\eqref{eqn_gamma_ap} 和\eqref{eqn_gamma_bm}
+分别独立对角化就可以了。
+$ \tilde{V}^{+} $和$ \tilde{V}^{-} $分别有$2^m$个本征值，各取一半就构成
+$ \tilde{V} $（也就是$V$）的本征值。选取哪一半是个复杂过程；好在我们只关心最大本征值
+（见式\eqref{eqn_Q_v}），无需关心这个过程。
+
+
+
+\section{$V^{\pm}$和$V$的本征值}
+比较式\eqref{eqn_vpm}和命题\ref{prop_omega_s}中
+的$S(\omega)$矩阵可知$V^{+}$和$V^{-}$是某个转动的自旋表象。
+正如命题\ref{prop_eigen_s}所述，要求$V^{+}$和$V^{-}$本征值，
+先要知道它们所对应的转动本征值；用$2m\times2m$矩阵$\Omega^{\pm}$来标记
+与$V^{\pm}$相对应的转动，即
+\[ V^{\pm} \quad \leftrightarrow \quad\Omega^{\pm}\]
+与$V^{\pm}$相对应的转动可以表示为
+\begin{equation}\label{eqn_VOmega}
+\begin{aligned}
+    \Omega^{\pm} &= \omega(1,2m|\mp 2\mathbbm{i}J) \times \left[ \prod _{\rho=1}^{m-1} 
+       \omega(2\rho+1,2\rho|+2\mathbbm{i}J)  \right] \\
+    & {\quad} \times \left[ \prod _{\lambda=1}^{m} 
+       \omega(2\lambda,2\lambda-1|+2\mathbbm{i}\Theta)  \right] \\
+    &= \omega(1,2m|\mp 2\mathbbm{i}J) \times \left[ \prod _{\rho=1}^{m-1} 
+       \omega(2\rho,2\rho+1|-2\mathbbm{i}J)  \right] \\
+    & {\quad} \times \left[ \prod _{\lambda=1}^{m} 
+       \omega(2\lambda-1,2\lambda|-2\mathbbm{i}\Theta)  \right] \\
+    &= \chi^{\pm} \times \Delta \Delta
+\end{aligned}
+\end{equation}
+其中$\Delta$定义为
+\begin{equation}\label{eqn_sqrt_v1}
+\begin{aligned}
+\Delta & \overset{def}{=}  \sqrt{ \prod _{\lambda=1}^{m} 
+    \omega(2\lambda,2\lambda-1|+2\mathbbm{i}\Theta)  }
+= \prod _{\lambda=1}^{m} \omega(2\lambda,2\lambda-1|+\mathbbm{i}\Theta) \\
+& = \omega(1,2|-\mathbbm{i}\Theta)\omega(3,4|-\mathbbm{i}\Theta) 
+\cdots \omega(2m-1,2m|-\mathbbm{i}\Theta)
+\end{aligned}
+\end{equation}
+$\chi^{\pm}$定义为
+\begin{equation}\label{eqn_chipm}
+\begin{aligned}
+\chi^{\pm} & \overset{def}{=} \omega(1,2m|\mp 2\mathbbm{i}J) \times 
+  \left[ \prod _{\rho=1}^{m-1}\omega(2\rho,2\rho+1|-2\mathbbm{i}J)  \right]  \\
+& = \omega(1,2m|\mp 2\mathbbm{i}J)  \Bigl[ 
+\omega(2,3|-2\mathbbm{i}J)   \omega(4,5|-2\mathbbm{i}J) \\
+& {\quad}  \cdots \omega(2m-2,2m-1|-2\mathbbm{i}J)  \Bigr]
+\end{aligned}
+\end{equation}
+以上几式中利用了式\eqref{eqn_omega_inv}。
+再对$\Omega^{\pm}$进行如下变换
+\begin{equation}\label{eqn_Vomega_chi}
+  \omega^{\pm} = \Delta  \Omega^{\pm} \Delta^{-1} 
+    = \Delta  \chi^{\pm} \Delta 
+\end{equation}
+显然，$\Omega^{\pm}$与$\omega^{\pm}$具有相同的本征值。
+$\Delta$的显示形式是
+\begin{equation} \label{eqn_Delta_matrix}
+\Delta  = \begin{footnotesize}
+\left( {\begin{array}{*{20}{c}}
+    {\cosh\Theta}&{-\mathbbm{i}\sinh\Theta}&{0}&{0}&{}&{}&{} \\ 
+    {\mathbbm{i}\sinh\Theta}& {\cosh\Theta}&{0}&{0}&{}&{}&{} \\ 
+    {0}&{0}&{\cosh\Theta}&{-\mathbbm{i}\sinh\Theta}&{}&{}&{} \\ 
+    {0}&{0}&{\mathbbm{i}\sinh\Theta}& {\cosh\Theta}&{}&{}&{} \\ 
+    {}&{}&{}&{}&{\ddots}&{}&{} \\ 
+    {}&{}&{}&{}&{}&{\cosh\Theta}&{-\mathbbm{i}\sinh\Theta} \\ 
+    {}&{}&{}&{}&{}&{\mathbbm{i}\sinh\Theta}& {\cosh\Theta}
+    \end{array}} \right) \end{footnotesize}
+\end{equation}
+$\chi^{\pm} $的显示形式是
+%\setlength{\mathindent}{25pt}
+%\setlength{\arraycolsep}{1pt}
+\begin{equation} \label{eqn_chi_matrix}
+ \chi^{\pm}  = 
+\left( {\begin{array}{*{20}{c}}
+    {\cosh 2J}&{0}&{}&{}&{0}&{\mp\mathbbm{i}\sinh 2J} \\ 
+    {0}&{K}&{}&{}&{}&{0} \\     
+    {}&{}&{K}&{}&{}&{} \\ 
+    {}&{}&{}&{\ddots}&{}&{} \\ 
+    {0}&{}&{}&{}&{K}&{0} \\ 
+    {\pm\mathbbm{i}\sinh 2J}&{0}&{}&{}&{0}&{\cosh 2J} 
+    \end{array}} \right) 
+\end{equation}
+%\setlength{\arraycolsep}{5pt}
+%\setlength{\mathindent}{25pt}
+其中
+\begin{equation*}
+ K=
+\begin{pmatrix}
+  {\cosh 2J}&{-\mathbbm{i}\sinh 2J} \\ 
+  {\mathbbm{i}\sinh 2J}&{\cosh 2J}
+\end{pmatrix}
+\end{equation*}
+以上两个矩阵都是准对角的，未标出部分皆为零。
+$\omega^{\pm}$的显示形式是
+\begin{equation} \label{eqn_omegapm_matrix}
+\omega^{\pm}  =
+\left( {\begin{array}{*{20}{c}}
+    {A}&{B}&{0}&{0}&{}&{0}&{0}&{\mp B^{\dag}} \\ 
+    {B^{\dag}}&{A}&{B}&{0}&{}&{}&{}&{0} \\ 
+    {0}&{B^{\dag}}&{A}&{B}&{}&{}&{}&{0} \\ 
+    {0}&{0}&{B^{\dag}}&{A}&{}&{}&{}&{0} \\ 
+    {}&{}&{}&{}& \ddots &{}&{}&{} \\ 
+    {0}&{}&{}&{}&{}&{A}&{B}&{0} \\ 
+    {0}&{}&{}&{}&{}&{B^{\dag}}&{A}&{B} \\ 
+    {\mp B }&{0}&{0}&{0}&{}&{0}&{B^{\dag}}&{A} 
+    \end{array}} \right)
+\end{equation}
+其中$A,B,B^{\dag}$都是$2\times2$矩阵，$B^{\dag}$是$B$的厄米共轭
+\begin{align}
+A&=\begin{pmatrix}
+   \cosh 2J \cosh 2\Theta & -\mathbbm{i} \cosh 2J \sinh 2\Theta \\
+   \mathbbm{i} \cosh 2J \sinh 2\Theta & \cosh 2J \cosh 2\Theta 
+   \end{pmatrix} \\
+B&=\begin{pmatrix}
+   -\frac{1}{2}\sinh 2J \sinh 2\Theta & \mathbbm{i} \sinh 2J \sinh^2\Theta \\
+   -\mathbbm{i} \sinh 2J \cosh^2\Theta & -\frac{1}{2}\sinh 2J \sinh 2\Theta 
+\end{pmatrix}
+\end{align}
+我们只需要求出式\eqref{eqn_omegapm_matrix}中$\omega^{\pm}$的最大
+本征值即可。{\footnote{在文献\cite{kaufman49}中，由式(42,43)相乘貌似得不到
+    最终结果$R^{-}_{0}$（即本文的式\eqref{eqn_omegapm_matrix}中的
+    $\omega^{-}$）；差了一个负号，需要作如下替换才可以：
+    $H^{*} \rightarrow -H^{*},H' \rightarrow -H'$。}
+
+形如如下矩阵的本征值求法较为成熟
+\begin{equation*}
+\left( {\begin{array}{*{20}{c}}
+    {a}&{b}&{c}&{d}&{\cdots}&{f}&{g} \\ 
+    {g}&{a}&{b}&{c}&{\cdots}&{e}&{f} \\ 
+    {f}&{g}&{a}&{b}&{\cdots}&{d}&{e} \\ 
+    {e}&{f}&{g}&{a}&{\cdots}&{c}&{d} \\ 
+    {\vdots}&{\vdots}&{\vdots}&{\vdots}& \ddots &{\vdots}&{\vdots} \\ 
+    {c}&{d}&{e}&{f}&{\cdots}&{a}&{b} \\ 
+    {b}&{c}&{d}&{e}&{\cdots}&{g}&{a} 
+    \end{array}} \right)
+\end{equation*}
+先假设本征值形式为
+\begin{equation*}
+  \psi = \bigl(z u, z^2 u, z^3 u,\cdots,z^m u\bigr)^T
+\end{equation*}
+其中$z$是一个模为$1$的待定复数。$u=(u_1, u_2,\cdots,u_q)^T$，
+是与上面$a,b,\cdots$等同阶的一个列矩阵。
+比如对于式\eqref{eqn_omegapm_matrix}，$u$就是一个$2\times1$的列矩阵。
+
+下面我们开始求式\eqref{eqn_omegapm_matrix}的本征值，从本征方程入手
+\begin{equation}
+  \omega^{\pm} \psi = \lambda \psi
+\end{equation}
+上式展开后，有
+\begin{align*}
+  &(z   A+z^2 B \mp z^m B^\dag) u = z \lambda u \\
+  &(z^2 A+z^3 B + z B^\dag) u = z^2 \lambda u \\
+  &(z^3 A+z^4 B + z^2 B^\dag) u = z^3 \lambda u \\
+  & \cdots \cdots\cdots\cdots\cdots \\
+  &(z^{m-1} A+z^m B +  z^{m-2} B^\dag) u = z^{m-1} \lambda u \\
+  &(z^m A\mp z B + z^{m-1} B^\dag) u = z^{m} \lambda u 
+\end{align*}
+上式中从第2个到第$m-1$个方程是恒同的，所以只有三个独立方程
+\begin{align*}
+  &(A+z B \mp z^{m-1} B^\dag) u =  \lambda u \\
+  &(A+z B + z^{-1} B^\dag) u = \lambda u \\
+  &(A \mp z^{1-m} B + z^{-1} B^\dag) u = \lambda u 
+\end{align*}
+可以看出，如果设
+\begin{equation}\label{eqn_zm1}
+  z^m = \mp 1
+\end{equation}
+则上面三个方程变为同一个方程
+\begin{equation}\label{eqn_omegapm_eigen}
+  (A+z B + z^{-1} B^\dag - \lambda I) u = 0
+\end{equation}
+式\eqref{eqn_zm1}中得“$\mp$”符号与$\omega^{\pm}$相对应，故
+对$\omega^{+}$和$\omega^{-}$分别得到$m$个$z$的数值，它们是
+\begin{equation}\label{eqn_omegapm_eigen_zk}
+{z_k} = \exp \left( {\mathbbm{i}\pi \frac{k}{m}} \right), \quad
+ \left\{ {\begin{array}{ll}
+    {k = 1,3,5, \cdots ,2m-1} & {vs. \ {\omega ^ + }}\\
+    {k = 0,2,4, \cdots ,2m-2} & {vs. \ {\omega ^ - }}
+    \end{array}} \right.
+\end{equation}
+对应每一个$k$，有一个$z_k$值，有两个本征值$\lambda_k$，
+由本征方程\eqref{eqn_omegapm_eigen}确定。代入$A,B,B^\dagger,z_k$等后，
+求行列式值便可得久期方程
+\begin{equation}\label{eqn_eigenall}
+  \lambda_k^2 -2 \lambda_k \cosh \gamma_k +1 = 0
+\end{equation}
+其中$\gamma_k$由以下特征方程确定
+\begin{equation}\label{eqn_gjt}
+   \cosh \gamma_k  = \cosh 2J \cosh 2\Theta 
+     - \cos \frac{\pi k}{m} \sinh 2J \sinh 2\Theta 
+\end{equation}
+方程\eqref{eqn_eigenall}的解是
+\begin{equation}\label{eqn_eigenall_solution}
+  \lambda_k = \exp(\pm \gamma_k)
+  \left\{ {\begin{array}{ll}
+      {k = 1,3,5, \cdots ,2m-1} & {vs. \ {\omega ^ + }}\\
+      {k = 0,2,4, \cdots ,2m-2} & {vs. \ {\omega ^ - }}
+      \end{array}} \right.
+\end{equation}
+因解对$\gamma_k$得正负号有对称性，所以我们只需取$\gamma_k\geqslant 0$即可。
+
+我们先对特征方程\eqref{eqn_gjt}作些讨论。由式\eqref{eqn_theta}可知
+$\tanh\Theta=\exp(-2J')$，现在我们只考虑正方晶格，即令$J'=J$，则有如下关系
+\begin{equation}\label{eqn_jj}
+  \sinh 2\Theta \sinh 2J =1, \ \cosh 2\Theta = \coth 2J,
+   \ \cosh 2J = \coth 2\Theta
+\end{equation}
+由式\eqref{eqn_gjt}不难看出
+\begin{equation}\label{eqn_gjts}
+  \gamma_k = \gamma_{2m-k}, \quad k=1,2,\cdots, 2m-1
+\end{equation}
+也就是说
+\begin{equation*}
+  \gamma_1 = \gamma_{2m-1}, \ \gamma_2 = \gamma_{2m-2},
+  \cdots, \gamma_{m-1} = \gamma_{m+1}
+\end{equation*}
+此外，由于
+\begin{equation*}
+  \frac{\partial \gamma_k }{\partial k} = \frac{\pi}{m}
+   \sin\left( \frac{\pi k}{m} \right) \sinh^{-1} \gamma_k 
+   \sinh 2J \sinh 2\Theta 
+\end{equation*}
+当$0\leqslant k <m$时，因$J>0, \Theta>0$，故
+$\frac{\partial \gamma_k }{\partial k} >0$。所以
+\begin{equation}\label{eqn_g123m}
+  0 \leqslant \gamma_0 < \gamma_1 < \gamma_{2} < \cdots <\gamma_{m}
+\end{equation}
+当$k=0$时，由式\eqref{eqn_gjt}有$\gamma_0 = 2|J-\Theta|$。
+
+$\omega^{\pm}$的本征值已知，由命题\ref{prop_eigen_s}可以写出
+$V^{\pm}$的本征值
+\begin{equation}\label{eqn_vpmeigenall}
+\left\{ {\begin{array}{ll}
+  V^{+} \quad & \exp\left[ \frac{1}{2}\left(\pm \gamma_1 \pm \gamma_3 
+    \pm \gamma_5 \pm \cdots \pm \gamma_{2m-1} \right) \right] \\
+  V^{-} \quad & \exp\left[ \frac{1}{2}\left(\pm \gamma_0 \pm \gamma_2 
+    \pm \gamma_4 \pm \cdots \pm \gamma_{2m-2} \right) \right] 
+   \end{array}} \right.
+\end{equation}
+其中$\pm$号可以独立选择，所以共有$2^m$种可能。
+前面我们说过没有必要确切知道哪一半本征值需要留下，
+只需得到最大本征值即可。因所有$\gamma_k\geqslant 0$，
+很容看到$V^{+}$的最大本征值是
+\[ \exp\left[ \frac{1}{2}\left(+ \gamma_1 + \gamma_3 
+   + \gamma_5 + \cdots + \gamma_{2m-1} \right) \right]  \]
+$V^{-}$的最大本征值是
+\[ \exp\left[ \frac{1}{2}\left(+ \gamma_0 + \gamma_2 
+   + \gamma_4 + \cdots + \gamma_{2m-2} \right) \right]  \]
+因式\eqref{eqn_gjts}和\eqref{eqn_g123m}，可知矩阵$V$的最大本征值是
+\begin{equation}\label{eqn_maxeigen}
+  \Lambda_{max} = \exp\left[ \frac{1}{2}\left(+ \gamma_1 + \gamma_3 
+     + \gamma_5 + \cdots + \gamma_{2m-1} \right) \right]
+\end{equation}
+这样，没有磁场的Ising模型问题解基本接近终点，只需要分析一下热力学函数即可。
+
+\section{二维Ising模型热力学性质}
+由式\eqref{eqn_Q_v}就可以得到无外磁场单体自旋系统的自由能
+\begin{equation} \label{eqn_freeenergy}
+\begin{aligned}
+    f(T,0) & = -\frac{1}{mn\beta} \log (\hat{Q}(T,0)) \\
+    & = -\frac{1}{2\beta}\log \bigl(2 \sinh(2\beta J') \bigr) - 
+         \mathop {\lim } \limits_{m,n \to \infty }\frac{1}{m\beta} \log \Lambda_{max} \\
+    & = -\frac{1}{2\beta}\log \bigl(2 \sinh(2\beta J') \bigr)
+        -\mathop {\lim } \limits_{m\to \infty }\frac{1}{2m\beta} \sum^{m}_{i=1} \gamma_{2i-1}
+\end{aligned}
+\end{equation}
+令
+\[ \gamma(\nu) \overset{def}{=} \gamma_{2i-1}, \quad 
+   \nu \overset{def}{=}  \frac{\pi}{m}(2i-1)  \]
+当$m\rightarrow \infty$时，$\nu$变成准连续变量，故有
+\[ \sum^{m}_{i=1} \gamma_{2i-1} \quad \rightarrow \quad
+   \frac{m}{2\pi} \int_{0}^{2\pi}{\gamma(\nu) d\nu}
+   \xlongequal{\eqref{eqn_gjts}} 
+   \frac{m}{\pi} \int_{0}^{\pi}{\gamma(\nu) d\nu}     \]
+将上式代入\eqref{eqn_freeenergy}，有
+\begin{equation} \label{eqn_freeenergy1}
+   f(T,0) = -\frac{1}{2\beta}\log \bigl(2 \sinh(2\beta J) \bigr)
+     -\frac{1}{2\pi\beta} \int_{0}^{\pi}{\gamma(\nu) d\nu}
+\end{equation}
+由式\eqref{eqn_gjt}可知，$\gamma(\nu)$满足下式
+\begin{equation}\label{eqn_gjt1}
+\begin{aligned}
+  \cosh \bigl[\gamma(\nu)\bigr]  & = \cosh (2\beta J) 
+     \cosh (2\Theta ) - \cos(\nu)  \sinh (2\beta J) \sinh (2\Theta ) \\
+  & \xlongequal{\eqref{eqn_jj}} \cosh(2\beta J)\coth(2\beta J)-\cos\nu  \\
+  & \xlongequal{\eqref{eqn_jj}} \cosh(2\Theta)\coth(2\Theta)-\cos\nu  
+\end{aligned}
+\end{equation}
+
+
+由式\eqref{eqn_freeenergy1}，可得单体自旋的内能是
+\begin{equation}\label{eqn_innerenergy}
+\begin{aligned}
+  u(T,0) & = \frac{\partial}{\partial \beta} \left[ \beta f(T,0) \right] \\
+  & =  -J \coth (2\beta J)  -\frac{1}{2\pi} 
+    \int_{0}^{\pi}{\frac{\partial \gamma(\nu) }{\partial \beta} d\nu}
+\end{aligned}
+\end{equation}
+利用式\eqref{eqn_gjt1}，可以计算得到
+\begin{equation}
+  \frac{\partial \gamma(\nu) }{\partial \beta}  = 
+  \frac{2J \coth(2\beta J) \times m' }
+  { \sqrt{1- m \cos\nu - \frac{m^2}{4} \sin^2\nu} }
+\end{equation}
+其中
+\begin{equation}\label{eqn_mmp}
+  m = \frac{2 \sinh(2\beta J)}{\cosh^2(2\beta J)}, \quad
+  m' = 2 \tanh^2(2\beta J)-1
+\end{equation}
+容易验证有如下恒等式$m^2+ m^{\prime 2}=1$，同时容易看到$m$是非负的。
+
+可以证明{\footnote{这个证明不是显然的。可以令$t=\cos\nu$，然后将被积函数变成
+参考文献\cite{byrd1971}中公式(252.00)形式；但公式(252.00)的证明仍旧不简单。}}，
+下面的积分能通过第一类完全椭圆积分$K_1(m)$来表示{\footnote{本节所涉及的
+特殊函数可以参考\cite{wang2000}中相应章节。}
+\[ \int_{0}^{\pi} {\left( {1- m \cos\nu - \frac{m^2}{4} \sin^2\nu} 
+   \right)^{-\frac{1}{2}} d\nu}  = 2 K_1(m) \]
+这样内能就变成
+\begin{equation}\label{eqn_innerenergy1}
+  u(T,0) = -J \coth (2\beta J)  \left[ 1 + \frac{2}{\pi}m' K_1(m)\right]  
+\end{equation}
+进而就可以得到单体自旋比热
+\begin{equation}\label{eqn_specificheat}
+\begin{aligned}
+  C_B(T,0) & = \frac{d}{d\,T} u(T,0) = \frac{2 k_B}{\pi} 
+  \left[ \beta J \coth (2\beta J) \right] ^2 \times \\
+  &{}\left[ 2 K_1(m) - 2 E_1(m) - (1-m') \left(  
+  \frac{\pi}{2} + m' K_1(m)\right) \right]  
+\end{aligned}
+\end{equation}
+其中$E_1(m)$是第二类完全椭圆积分。在文献\cite{wang2000}中
+容易查到椭圆积分$K_1(m)$在$m=1$（也就是$m'=0$）处有奇点，
+在该点对数发散，因此有
+\[ \mathop {\lim } \limits_{m\to 1 } m' K_1(m) =0 \]
+所以可以看到内能在此奇点处是连续的，比热在此奇点处是对数发散的。
+由式\eqref{eqn_mmp}可求得奇点对应的临界温度
+\begin{equation}
+  m'=0 \Rightarrow 2 \tanh^2(2\beta_c J)=1 \Rightarrow
+  \beta_c J = 0.4406868 %\Leftrightarrow k_B T_c=2.269185 J
+\end{equation}
+在临界点$T_c$附近，比热的近似形式为
+\begin{equation}
+  C_B(T,0)  = \frac{2k_B}{\pi}(2\beta_c J)^2 
+    \biggl[ -\log\Bigl|1- \frac{T}{T_c} \Bigr| 
+    -\log(2\beta_c J) -1 - \frac{\pi}{4} \biggr ] 
+\end{equation}
+
+
+%\section{弱磁场下的Ising模型磁化率}
+%现在假设存在弱磁场，从而可以求得磁化率。这一计算过程异常复杂，
+%杨振宁教授花了半年时间才得到\cite{yang52}中(96)式。
+%
+%待续……
+
+
+
+
+
+
+
+
+
+
+\vspace{1cm}
+\begin{thebibliography}{99}
+  \bibitem{byrd1971} Byrd and Friedman, {Handbook of Elliptic Integrals 
+      for Engineers and Scientists}, Springer. 2nd ed. 1971. ISBN: 9783642651403. 
+  \bibitem{good1955} Good, R.H. Jr, {\emph{Property of Dirac Matrices}}. 
+      Review Mordern Physics,  vol. 27, p.187, 1955.
+  \bibitem{kaufman49} Kaufman, B., Physics Review, vol. 76, p.1232, 1949
+  \bibitem{onsager44} Onsager, L., Physics Review, vol. 65, p.117, 1944
+  \bibitem{pku87} 北京大学物理系《量子统计物理》编写组. 《量子统计物理》附录A. 北京：北京大学出版社，1987.
+  \bibitem{wang2000}王竹溪, 郭敦仁. 特殊函数概论. 北京: 北京大学出版社. 2000. ISBN:9787301200490
+  \bibitem{yang52} Yang Chen-Ning(杨振宁), Physics Review, vol. 85, p.808, 1952
+\end{thebibliography}
+
+
+
+%\printindex
+%\printindex[persons]
+%\printindex[places]
+%\printindex[phywords]
+
+
+\end{document}
